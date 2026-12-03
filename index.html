@@ -1652,27 +1652,26 @@
               </div>
             </div>
 
-            <div class="field-group">
-              <label id="lbl-cust-images" class="field-label">إرفاق صور مرجعية أو تصميم (اختياري)</label>
+            <div>
+              <label id="lbl-cust-images" for="cust-images-input" class="field-label" style="margin-bottom: 6px; display: block;">إرفاق صور مرجعية أو تصميم (اختياري)</label>
               <div class="upload-dropzone">
-                <input type="file" id="cust-images-input" accept="image/*" multiple onchange="handleCustomImagesUpload(event)" class="hidden" />
                 <label for="cust-images-input" class="upload-trigger">
                   <span class="upload-circle">
-                    <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-                      <circle cx="8.5" cy="8.5" r="1.5" />
-                      <polyline points="21 15 16 10 5 21" />
+                    <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                      <polyline points="17 8 12 3 7 8" />
+                      <line x1="12" y1="3" x2="12" y2="15" />
                     </svg>
                   </span>
                   <strong id="upload-cta-text" style="font-size: 0.88rem; color: var(--crimson);">اضغط لاختيار صورة أو أكثر من جهازك</strong>
-                  <span id="upload-hint-text" style="font-size: 0.76rem; color: var(--text-muted);">يمكنك معاينة الصور وحذف أي صورة قبل الإرسال</span>
+                  <small id="upload-hint-text" style="font-size: 0.76rem; color: var(--text-muted);">يمكنك معاينة الصور وحذف أي صورة قبل الإرسال</small>
                 </label>
+                <input type="file" id="cust-images-input" accept="image/*" multiple onchange="handleCustomImagesUpload(event)" class="hidden" />
+                <div id="custom-images-preview" class="images-preview-grid"></div>
               </div>
 
-              <div id="custom-images-preview" class="images-preview-grid"></div>
-
               <div class="notice-callout">
-                <svg class="icon-md" style="color: var(--crimson); margin-top: 1px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg class="icon-sm" style="color: var(--gold-dark); margin-top: 2px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                   <circle cx="12" cy="12" r="10" />
                   <line x1="12" y1="16" x2="12" y2="12" />
                   <line x1="12" y1="8" x2="12.01" y2="8" />
@@ -1682,7 +1681,7 @@
             </div>
 
             <div class="form-footer-actions">
-              <button type="button" onclick="copyCustomOrderMessage()" class="btn btn-muted">
+              <button type="button" onclick="copyCustomOrderMessage()" class="btn btn-outline-gold">
                 <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
                   <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
@@ -1703,10 +1702,10 @@
     </div>
   </main>
 
-  <!-- زر السلة العائم -->
-  <button type="button" id="floating-cart-btn" onclick="toggleCartDrawer(true)" class="floating-cart-btn">
+  <!-- زر السلة العائم ودرج سلة الطلبات -->
+  <button type="button" onclick="toggleCartDrawer(true)" class="floating-cart-btn" aria-label="سلة الطلبات">
     <span class="cart-badge-wrap">
-      <svg class="icon-lg" style="color: var(--gold-metallic);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="9" cy="21" r="1" />
         <circle cx="20" cy="21" r="1" />
         <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
@@ -1719,20 +1718,20 @@
     </span>
   </button>
 
-  <!-- خلفية درج السلة ودرج السلة الجانبي -->
   <div id="cart-backdrop" onclick="toggleCartDrawer(false)" class="drawer-backdrop hidden"></div>
+
   <aside id="cart-drawer" class="cart-drawer" aria-label="سلة الطلبات">
     <div class="drawer-header">
       <h3>
-        <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="9" cy="21" r="1" />
           <circle cx="20" cy="21" r="1" />
           <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
         </svg>
         <span id="drawer-title">سلة الطلبات</span>
       </h3>
-      <button type="button" onclick="toggleCartDrawer(false)" class="icon-close-btn" aria-label="إغلاق">
-        <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <button type="button" onclick="toggleCartDrawer(false)" class="icon-close-btn" aria-label="إغلاق السلة">
+        <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <line x1="18" y1="6" x2="6" y2="18" />
           <line x1="6" y1="6" x2="18" y2="18" />
         </svg>
@@ -1743,14 +1742,14 @@
 
     <div class="drawer-footer">
       <div class="field-group" style="gap: 4px;">
-        <label id="order-notes-label" for="order-notes" class="field-label">ملاحظات الطلب (اختياري)</label>
-        <input type="text" id="order-notes" class="form-control" placeholder="مثال: موعد الاستلام أو ملاحظة خاصة..." />
+        <label id="order-notes-label" for="order-notes" class="field-label" style="font-size: 0.78rem;">ملاحظات الطلب (اختياري)</label>
+        <input type="text" id="order-notes" class="form-control" style="padding: 8px 10px; font-size: 0.82rem;" placeholder="مثال: موعد الاستلام أو ملاحظة خاصة..." />
       </div>
 
       <div id="cart-summary-lines" class="summary-lines"></div>
 
-      <button type="button" onclick="sendCartToWhatsApp()" class="btn btn-whatsapp" style="width: 100%; padding: 12px;">
-        <svg class="icon-md" viewBox="0 0 24 24" fill="currentColor">
+      <button type="button" onclick="sendCartToWhatsApp()" class="btn btn-whatsapp" style="width: 100%;">
+        <svg class="icon-sm" viewBox="0 0 24 24" fill="currentColor">
           <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z" />
         </svg>
         <span id="whatsapp-cart-btn-text">إرسال الطلب عبر واتساب</span>
@@ -1760,7 +1759,7 @@
     </div>
   </aside>
 
-  <!-- نافذة اختيار الدور (Admin vs Staff) -->
+  <!-- نافذة اختيار الدور والصلاحيات (Admin vs Staff) -->
   <div id="role-modal" class="modal-backdrop hidden">
     <div class="modal-card">
       <div class="modal-header">
@@ -1773,27 +1772,28 @@
         </button>
       </div>
       <div class="modal-body">
-        <p id="role-modal-desc" style="margin: 0; font-size: 0.85rem; color: var(--text-muted);">اختر الدور المطلوب للدخول إلى وضع الإدارة وتجربة الصلاحيات:</p>
+        <p id="role-modal-desc" style="margin: 0; font-size: 0.86rem; color: var(--text-muted);">اختر الدور المطلوب للدخول إلى وضع الإدارة وتجربة الصلاحيات:</p>
 
         <div class="perm-box">
           <div class="perm-box-head">
-            <strong id="admin-role-label">مستخدم Admin (مدير النظام)</strong>
-            <span class="badge-available">صلاحيات كاملة</span>
+            <strong id="admin-role-label" style="color: var(--crimson); font-size: 0.92rem;">مستخدم Admin (مدير النظام)</strong>
+            <span class="role-pill">FULL ACCESS</span>
           </div>
           <p id="admin-role-desc">إضافة وتعديل وحذف وترتيب الأقسام، تعديل المنتجات بالكامل وإرفاق الصور وتغيير التوفر، إدارة الضريبة والشمولية وإخفاء ذكرها، تغيير الشعار والبيانات الرسمية، والتنويه العلوي والنسخ الاحتياطي.</p>
         </div>
 
         <div class="perm-box staff-box">
           <div class="perm-box-head">
-            <strong id="staff-role-label">مستخدم Staff (موظف)</strong>
-            <span class="cat-tag">إخفاء وإظهار فقط</span>
+            <strong id="staff-role-label" style="color: var(--olive); font-size: 0.92rem;">مستخدم Staff (موظف)</strong>
+            <span class="role-pill" style="background: rgba(74, 102, 56, 0.16); color: var(--olive-dark);">HIDE / SHOW ONLY</span>
           </div>
           <p id="staff-role-desc">صلاحيته تقتصر حصراً على إخفاء المنتج أو إظهاره في المنيو فقط، دون تعديل البيانات أو الصور أو التوفر أو الأقسام أو الضريبة أو الشعار.</p>
         </div>
 
         <div class="field-group">
-          <label id="lbl-role-pin" for="role-pin-input" class="field-label">رمز الدخول (اختياري للمعاينة السريعة)</label>
-          <input type="password" id="role-pin-input" class="form-control" placeholder="اتركه فارغاً أو أدخل أي رمز للمعاينة" />
+          <label id="lbl-role-pin" for="role-pin-input" class="field-label">كلمة المرور *</label>
+          <input type="password" id="role-pin-input" class="form-control" placeholder="أدخل كلمة المرور الخاصة بالدور" onkeydown="if(event.key==='Enter') event.preventDefault();" />
+          <small id="role-pin-hint" style="font-size: 0.74rem; color: var(--text-muted);">الافتراضية للتجربة: Admin = 1234 | Staff = 0000 (يمكن للأدمن تغييرها من لوحة التحكم)</small>
         </div>
       </div>
       <div class="modal-footer">
@@ -1911,6 +1911,7 @@
           <button type="button" data-tab="categories" onclick="switchAdminTab('categories')" class="admin-tab-btn active" id="tab-categories">إدارة الأقسام</button>
           <button type="button" data-tab="branding" onclick="switchAdminTab('branding')" class="admin-tab-btn" id="tab-branding">الشعار والبيانات</button>
           <button type="button" data-tab="tax" onclick="switchAdminTab('tax')" class="admin-tab-btn" id="tab-tax">الضريبة والشمولية</button>
+          <button type="button" data-tab="security" onclick="switchAdminTab('security')" class="admin-tab-btn" id="tab-security">كلمات المرور والصلاحيات</button>
           <button type="button" data-tab="tools" onclick="switchAdminTab('tools')" class="admin-tab-btn" id="tab-tools">التنويه والنسخ الاحتياطي</button>
         </div>
 
@@ -2041,6 +2042,32 @@
 
           <div style="display: flex; justify-content: flex-end;">
             <button type="button" onclick="saveTaxSettings()" id="btn-save-tax" class="btn btn-crimson">حفظ إعدادات الضريبة</button>
+          </div>
+        </div>
+
+        <!-- تبويب 3.5: إدارة كلمات المرور وتكوين المستخدمين -->
+        <div id="admin-tab-security" class="hidden" style="display: flex; flex-direction: column; gap: 14px;">
+          <div class="perm-box" style="display: flex; flex-direction: column; gap: 12px;">
+            <div>
+              <strong id="sec-card-title" style="font-size: 0.92rem; color: var(--crimson);">تعيين وتغيير كلمات مرور المستخدمين</strong>
+              <p id="sec-card-desc" style="margin-top: 4px;">بصفتك Admin يمكنك تغيير كلمة مرور دخول المدير (Admin) وكلمة مرور دخول الموظف (Staff) ومزامنتها سحابياً.</p>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="field-group">
+                <label class="field-label" id="lbl-sec-admin-pass" for="cfg-admin-pass">كلمة مرور Admin *</label>
+                <input type="text" id="cfg-admin-pass" class="form-control" placeholder="مثال: 1234" />
+              </div>
+              <div class="field-group">
+                <label class="field-label" id="lbl-sec-staff-pass" for="cfg-staff-pass">كلمة مرور Staff *</label>
+                <input type="text" id="cfg-staff-pass" class="form-control" placeholder="مثال: 0000" />
+              </div>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap;">
+              <button type="button" onclick="resetDefaultPasswords()" id="btn-reset-passwords" class="btn btn-sm btn-muted">استعادة الافتراضي</button>
+              <button type="button" onclick="saveAccessPasswords()" id="btn-save-passwords" class="btn btn-sm btn-crimson">حفظ كلمات المرور</button>
+            </div>
           </div>
         </div>
 
@@ -2226,6 +2253,8 @@
       taxRate: 16,
       taxInclusive: true,
       hideTaxMention: false,
+      adminPasscode: '1234',
+      staffPasscode: '0000',
       announcementEnabled: false,
       announcementAr: '',
       announcementEn: ''
@@ -2578,8 +2607,19 @@
         adminRoleDesc: 'إضافة وتعديل وحذف وترتيب الأقسام، تعديل المنتجات بالكامل وإرفاق الصور وتغيير التوفر، إدارة الضريبة والشمولية وإخفاء ذكرها، تغيير الشعار والبيانات الرسمية، والتنويه العلوي والنسخ الاحتياطي.',
         staffRoleLabel: 'مستخدم Staff (موظف)',
         staffRoleDesc: 'صلاحيته تقتصر حصراً على إخفاء المنتج أو إظهاره في المنيو فقط، دون تعديل البيانات أو الصور أو التوفر أو الأقسام أو الضريبة أو الشعار.',
-        lblRolePin: 'رمز الدخول (اختياري للمعاينة السريعة)',
-        rolePinPh: 'اتركه فارغاً أو أدخل أي رمز للمعاينة',
+        lblRolePin: 'كلمة المرور *',
+        rolePinPh: 'أدخل كلمة المرور الخاصة بالدور',
+        rolePinHint: 'الافتراضية للتجربة: Admin = 1234 | Staff = 0000 (يمكن للأدمن تغييرها من لوحة التحكم)',
+        invalidPassToast: 'كلمة المرور غير صحيحة لهذا الدور.',
+        emptyPassToast: 'يرجى إدخال كلمة المرور أولاً.',
+        passSavedToast: 'تم تحديث كلمات المرور وحفظها بنجاح',
+        tabSecurity: 'كلمات المرور والصلاحيات',
+        secCardTitle: 'تعيين وتغيير كلمات مرور المستخدمين',
+        secCardDesc: 'بصفتك Admin يمكنك تغيير كلمة مرور دخول المدير (Admin) وكلمة مرور دخول الموظف (Staff) ومزامنتها سحابياً.',
+        lblAdminPass: 'كلمة مرور Admin *',
+        lblStaffPass: 'كلمة مرور Staff *',
+        resetPassBtn: 'استعادة الافتراضي',
+        savePassBtn: 'حفظ كلمات المرور',
         logoutBtn: 'تسجيل الخروج',
         loginStaffBtn: 'دخول كـ Staff',
         loginAdminBtn: 'دخول كـ Admin',
@@ -2665,8 +2705,19 @@
         adminRoleDesc: 'Add, edit, delete, and reorder categories; edit products completely with images and stock status; manage tax inclusion and hiding tax mentions; update logo and official details; manage announcement and JSON backup.',
         staffRoleLabel: 'Staff User',
         staffRoleDesc: 'Restricted exclusively to hiding or showing menu items. Cannot edit details, images, stock status, categories, tax, or logo.',
-        lblRolePin: 'Passcode (Optional for quick preview)',
-        rolePinPh: 'Leave empty or enter any code to preview',
+        lblRolePin: 'Password *',
+        rolePinPh: 'Enter password for this role',
+        rolePinHint: 'Default demo passwords: Admin = 1234 | Staff = 0000 (Admin can change them in control panel)',
+        invalidPassToast: 'Incorrect password for this role.',
+        emptyPassToast: 'Please enter a password first.',
+        passSavedToast: 'Passwords updated and saved successfully',
+        tabSecurity: 'Passwords & Roles',
+        secCardTitle: 'Configure & Change User Passwords',
+        secCardDesc: 'As Admin, you can update the Admin login password and Staff login password and sync them to the cloud.',
+        lblAdminPass: 'Admin Password *',
+        lblStaffPass: 'Staff Password *',
+        resetPassBtn: 'Reset Defaults',
+        savePassBtn: 'Save Passwords',
         logoutBtn: 'Logout',
         loginStaffBtn: 'Login as Staff',
         loginAdminBtn: 'Login as Admin',
@@ -2735,75 +2786,94 @@
       const t = i18n[currentLang];
       const isAr = currentLang === 'ar';
 
+      const setText = (id, value) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = value;
+      };
+
+      const setPlaceholder = (id, value) => {
+        const el = document.getElementById(id);
+        if (el) el.placeholder = value;
+      };
+
       document.documentElement.lang = currentLang;
       document.documentElement.dir = isAr ? 'rtl' : 'ltr';
       document.body.classList.toggle('lang-en', !isAr);
 
       applyStaticBrandingAndFooter();
 
-      document.getElementById('lang-btn-text').textContent = t.langBtn;
-      const navCustomEl = document.getElementById('nav-custom-order');
-      if (navCustomEl) navCustomEl.textContent = t.navCustom;
-      document.getElementById('btn-add-product-text').textContent = t.addProductBtn;
-      document.getElementById('btn-admin-panel-text').textContent = t.adminPanelBtn;
-      document.getElementById('btn-switch-role-text').textContent = t.switchRoleBtn;
+      setText('lang-btn-text', t.langBtn);
+      setText('nav-custom-order', t.navCustom);
+      setText('btn-add-product-text', t.addProductBtn);
+      setText('btn-admin-panel-text', t.adminPanelBtn);
+      setText('btn-switch-role-text', t.switchRoleBtn);
 
-      document.getElementById('search-input').placeholder = t.searchPlaceholder;
-      document.getElementById('empty-title').textContent = t.emptyTitle;
-      document.getElementById('empty-desc').textContent = t.emptyDesc;
-      document.getElementById('reset-filters-btn').textContent = t.resetFilters;
+      setPlaceholder('search-input', t.searchPlaceholder);
+      setText('empty-title', t.emptyTitle);
+      setText('empty-desc', t.emptyDesc);
+      setText('reset-filters-btn', t.resetFilters);
 
-      document.getElementById('cart-btn-label').textContent = t.cartBtnLabel;
-      document.getElementById('drawer-title').textContent = t.drawerTitle;
-      document.getElementById('order-notes-label').textContent = t.orderNotesLabel;
-      document.getElementById('order-notes').placeholder = t.orderNotesPlaceholder;
-      document.getElementById('whatsapp-cart-btn-text').textContent = t.sendCartWa;
-      document.getElementById('clear-cart-btn').textContent = t.clearCart;
+      setText('cart-btn-label', t.cartBtnLabel);
+      setText('drawer-title', t.drawerTitle);
+      setText('order-notes-label', t.orderNotesLabel);
+      setPlaceholder('order-notes', t.orderNotesPlaceholder);
+      setText('whatsapp-cart-btn-text', t.sendCartWa);
+      setText('clear-cart-btn', t.clearCart);
 
-      document.getElementById('custom-badge').textContent = t.customBadge;
-      document.getElementById('custom-title').textContent = t.customTitle;
-      document.getElementById('custom-subtitle').textContent = t.customSubtitle;
-      document.getElementById('custom-wa-label').textContent = t.customWaLabel;
-      document.getElementById('cust-info-title').textContent = t.custInfoTitle;
-      document.getElementById('lbl-cust-name').textContent = t.lblCustName;
-      document.getElementById('cust-name').placeholder = t.custNamePh;
-      document.getElementById('lbl-cust-phone').textContent = t.lblCustPhone;
-      document.getElementById('cust-phone').placeholder = t.custPhonePh;
-      document.getElementById('lbl-cust-address').textContent = t.lblCustAddress;
-      document.getElementById('cust-address').placeholder = t.custAddressPh;
-      document.getElementById('cust-details-title').textContent = t.custDetailsTitle;
-      document.getElementById('lbl-cust-occasion').textContent = t.lblCustOccasion;
-      document.getElementById('cust-occasion').placeholder = t.custOccasionPh;
-      document.getElementById('lbl-cust-date').textContent = t.lblCustDate;
-      document.getElementById('cust-date').placeholder = t.custDatePh;
-      document.getElementById('lbl-cust-desc').textContent = t.lblCustDesc;
-      document.getElementById('cust-desc').placeholder = t.custDescPh;
-      document.getElementById('lbl-cust-images').textContent = t.lblCustImages;
-      document.getElementById('upload-cta-text').textContent = t.uploadCta;
-      document.getElementById('upload-hint-text').textContent = t.uploadHint;
-      document.getElementById('wa-attach-note').textContent = t.waAttachNote;
-      document.getElementById('copy-custom-btn-text').textContent = t.copyCustomBtn;
-      document.getElementById('send-custom-btn-text').textContent = t.sendCustomBtn;
+      setText('custom-badge', t.customBadge);
+      setText('custom-title', t.customTitle);
+      setText('custom-subtitle', t.customSubtitle);
+      setText('custom-wa-label', t.customWaLabel);
+      setText('cust-info-title', t.custInfoTitle);
+      setText('lbl-cust-name', t.lblCustName);
+      setPlaceholder('cust-name', t.custNamePh);
+      setText('lbl-cust-phone', t.lblCustPhone);
+      setPlaceholder('cust-phone', t.custPhonePh);
+      setText('lbl-cust-address', t.lblCustAddress);
+      setPlaceholder('cust-address', t.custAddressPh);
+      setText('cust-details-title', t.custDetailsTitle);
+      setText('lbl-cust-occasion', t.lblCustOccasion);
+      setPlaceholder('cust-occasion', t.custOccasionPh);
+      setText('lbl-cust-date', t.lblCustDate);
+      setPlaceholder('cust-date', t.custDatePh);
+      setText('lbl-cust-desc', t.lblCustDesc);
+      setPlaceholder('cust-desc', t.custDescPh);
+      setText('lbl-cust-images', t.lblCustImages);
+      setText('upload-cta-text', t.uploadCta);
+      setText('upload-hint-text', t.uploadHint);
+      setText('wa-attach-note', t.waAttachNote);
+      setText('copy-custom-btn-text', t.copyCustomBtn);
+      setText('send-custom-btn-text', t.sendCustomBtn);
 
-      document.getElementById('role-modal-title').textContent = t.roleModalTitle;
-      document.getElementById('role-modal-desc').textContent = t.roleModalDesc;
-      document.getElementById('admin-role-label').textContent = t.adminRoleLabel;
-      document.getElementById('admin-role-desc').textContent = t.adminRoleDesc;
-      document.getElementById('staff-role-label').textContent = t.staffRoleLabel;
-      document.getElementById('staff-role-desc').textContent = t.staffRoleDesc;
-      document.getElementById('lbl-role-pin').textContent = t.lblRolePin;
-      document.getElementById('role-pin-input').placeholder = t.rolePinPh;
-      document.getElementById('logout-role-btn').textContent = t.logoutBtn;
-      document.getElementById('btn-login-staff').textContent = t.loginStaffBtn;
-      document.getElementById('btn-login-admin').textContent = t.loginAdminBtn;
+      setText('role-modal-title', t.roleModalTitle);
+      setText('role-modal-desc', t.roleModalDesc);
+      setText('admin-role-label', t.adminRoleLabel);
+      setText('admin-role-desc', t.adminRoleDesc);
+      setText('staff-role-label', t.staffRoleLabel);
+      setText('staff-role-desc', t.staffRoleDesc);
+      setText('lbl-role-pin', t.lblRolePin);
+      setPlaceholder('role-pin-input', t.rolePinPh);
+      setText('role-pin-hint', t.rolePinHint);
 
-      document.getElementById('btn-cancel-product').textContent = t.cancelBtn;
-      document.getElementById('btn-save-product').textContent = t.saveProdBtn;
+      setText('tab-security', t.tabSecurity);
+      setText('sec-card-title', t.secCardTitle);
+      setText('sec-card-desc', t.secCardDesc);
+      setText('lbl-sec-admin-pass', t.lblAdminPass);
+      setText('lbl-sec-staff-pass', t.lblStaffPass);
+      setText('btn-reset-passwords', t.resetPassBtn);
+      setText('btn-save-passwords', t.savePassBtn);
 
-      document.getElementById('footer-brand').textContent = t.footerBrand;
-      document.getElementById('footer-desc').textContent = t.footerDesc;
-      document.getElementById('footer-phone-label').textContent = t.footerPhoneLabel;
-      document.getElementById('footer-fb-text').textContent = t.footerFbText;
+      setText('logout-role-btn', t.logoutBtn);
+      setText('btn-login-staff', t.loginStaffBtn);
+      setText('btn-login-admin', t.loginAdminBtn);
+
+      setText('btn-cancel-product', t.cancelBtn);
+      setText('btn-save-product', t.saveProdBtn);
+
+      setText('footer-brand', t.footerBrand);
+      setText('footer-desc', t.footerDesc);
+      setText('footer-phone-label', t.footerPhoneLabel);
+      setText('footer-fb-text', t.footerFbText);
 
       updateRoleUI();
     }
@@ -3007,8 +3077,13 @@
        نظام الصلاحيات الثنائي (Admin vs Staff)
        ========================================================================= */
     function openRoleModal() {
+      document.getElementById('role-pin-input').value = '';
       document.getElementById('logout-role-btn').classList.toggle('hidden', !activeRole);
       document.getElementById('role-modal').classList.remove('hidden');
+      setTimeout(() => {
+        const pinEl = document.getElementById('role-pin-input');
+        if (pinEl) pinEl.focus();
+      }, 60);
     }
 
     function closeRoleModal() {
@@ -3018,6 +3093,23 @@
 
     function loginAsRole(role) {
       if (role !== 'admin' && role !== 'staff') return;
+      const t = i18n[currentLang];
+      const enteredPass = (document.getElementById('role-pin-input').value || '').trim();
+
+      if (!enteredPass) {
+        showToast(t.emptyPassToast, 'error');
+        return;
+      }
+
+      const expectedPass = role === 'admin'
+        ? String(storeConfig.adminPasscode || '1234').trim()
+        : String(storeConfig.staffPasscode || '0000').trim();
+
+      if (enteredPass !== expectedPass) {
+        showToast(t.invalidPassToast, 'error');
+        return;
+      }
+
       activeRole = role;
       closeRoleModal();
       updateRoleUI();
@@ -3244,7 +3336,7 @@
     }
 
     function switchAdminTab(tabName) {
-      const tabs = ['categories', 'branding', 'tax', 'tools'];
+      const tabs = ['categories', 'branding', 'tax', 'security', 'tools'];
       tabs.forEach(t => {
         const btn = document.querySelector(`.admin-tab-btn[data-tab="${t}"]`);
         const pane = document.getElementById(`admin-tab-${t}`);
@@ -3252,6 +3344,40 @@
         if (pane) pane.classList.toggle('hidden', t !== tabName);
       });
       if (tabName === 'categories') renderCategoriesManageList();
+      if (tabName === 'security') syncSecurityInputs();
+    }
+
+    function syncSecurityInputs() {
+      const adminInput = document.getElementById('cfg-admin-pass');
+      const staffInput = document.getElementById('cfg-staff-pass');
+      if (adminInput) adminInput.value = storeConfig.adminPasscode || '1234';
+      if (staffInput) staffInput.value = storeConfig.staffPasscode || '0000';
+    }
+
+    function saveAccessPasswords() {
+      if (activeRole !== 'admin') return;
+      const t = i18n[currentLang];
+      const adminPass = (document.getElementById('cfg-admin-pass').value || '').trim();
+      const staffPass = (document.getElementById('cfg-staff-pass').value || '').trim();
+
+      if (!adminPass || !staffPass) {
+        showToast(t.emptyPassToast, 'error');
+        return;
+      }
+
+      storeConfig.adminPasscode = adminPass;
+      storeConfig.staffPasscode = staffPass;
+      persistMenuStateToCloud(true);
+      showToast(t.passSavedToast);
+    }
+
+    function resetDefaultPasswords() {
+      if (activeRole !== 'admin') return;
+      storeConfig.adminPasscode = '1234';
+      storeConfig.staffPasscode = '0000';
+      syncSecurityInputs();
+      persistMenuStateToCloud(true);
+      showToast(t.passSavedToast);
     }
 
     function syncAdminPanelInputs() {
@@ -3274,6 +3400,8 @@
       document.getElementById('cfg-tax-rate').value = storeConfig.taxRate;
       document.getElementById('cfg-tax-inclusive').value = String(storeConfig.taxInclusive);
       document.getElementById('cfg-hide-tax-mention').checked = storeConfig.hideTaxMention;
+
+      syncSecurityInputs();
 
       document.getElementById('cfg-ann-enabled').checked = storeConfig.announcementEnabled;
       document.getElementById('cfg-ann-ar').value = storeConfig.announcementAr;
@@ -3838,6 +3966,8 @@
       resetDefaultLogo,
       saveBrandingSettings,
       saveTaxSettings,
+      saveAccessPasswords,
+      resetDefaultPasswords,
       saveAnnouncementSettings,
       exportMenuBackup,
       importMenuBackup,
