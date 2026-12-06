@@ -1296,12 +1296,18 @@
 
     /* تبويبات لوحة تحكم المسؤول */
     .admin-tabs {
+      position: sticky;
+      top: -18px;
+      z-index: 15;
+      background: var(--surface);
       display: flex;
       align-items: center;
       gap: 6px;
       border-bottom: 1px solid var(--border-soft);
-      padding-bottom: 10px;
+      padding: 6px 0 12px;
+      margin-top: -6px;
       overflow-x: auto;
+      flex-shrink: 0;
     }
 
     .admin-tab-btn {
@@ -1821,23 +1827,12 @@
 
         <div class="form-grid-2">
           <div class="field-group">
-            <label id="lbl-prod-name-ar" for="prod-name-ar" class="field-label">اسم الصنف (عربي) *</label>
-            <input type="text" id="prod-name-ar" required class="form-control" placeholder="مثال: خبز مشروح بالسمسم" />
+            <label id="lbl-prod-category" for="prod-category" class="field-label">القسم *</label>
+            <select id="prod-category" required class="form-control"></select>
           </div>
           <div class="field-group">
-            <label id="lbl-prod-name-en" for="prod-name-en" class="field-label">اسم الصنف (English) *</label>
-            <input type="text" id="prod-name-en" required class="form-control" placeholder="e.g. Sesame Flatbread" />
-          </div>
-        </div>
-
-        <div class="form-grid-2">
-          <div class="field-group">
-            <label id="lbl-prod-cat" for="prod-category" class="field-label">القسم *</label>
-            <select id="prod-category" class="form-control"></select>
-          </div>
-          <div class="field-group">
-            <label id="lbl-prod-price" for="prod-price" class="field-label">السعر (دينار أردني د.أ) *</label>
-            <input type="number" step="0.05" min="0.05" id="prod-price" required class="form-control" placeholder="1.50" />
+            <label id="lbl-prod-price" for="prod-price" class="field-label">السعر (د.أ) *</label>
+            <input type="number" step="0.05" min="0" id="prod-price" required class="form-control" placeholder="0.50" />
           </div>
         </div>
 
@@ -1909,6 +1904,7 @@
       <div class="modal-body">
         <div class="admin-tabs">
           <button type="button" data-tab="categories" onclick="switchAdminTab('categories')" class="admin-tab-btn active" id="tab-categories">إدارة الأقسام</button>
+          <button type="button" data-tab="products" onclick="switchAdminTab('products')" class="admin-tab-btn" id="tab-products">ترتيب المنتجات</button>
           <button type="button" data-tab="branding" onclick="switchAdminTab('branding')" class="admin-tab-btn" id="tab-branding">الشعار والبيانات</button>
           <button type="button" data-tab="tax" onclick="switchAdminTab('tax')" class="admin-tab-btn" id="tab-tax">الضريبة والشمولية</button>
           <button type="button" data-tab="security" onclick="switchAdminTab('security')" class="admin-tab-btn" id="tab-security">كلمات المرور والصلاحيات</button>
@@ -1926,27 +1922,58 @@
                 <input type="text" id="cat-name-ar" required class="form-control" placeholder="مثال: فطور الصباح" />
               </div>
               <div class="field-group">
-                <label class="field-label" id="lbl-cat-name-en">اسم القسم (English) *</label>
-                <input type="text" id="cat-name-en" required class="form-control" placeholder="e.g. Morning Breakfast" />
+                <label class="field-label" id="lbl-cat-name-en">اسم القسم (English)</label>
+                <input type="text" id="cat-name-en" class="form-control" placeholder="يُترجم تلقائياً أو اكتبه يدوياً" />
               </div>
               <div class="field-group">
                 <label class="field-label" id="lbl-cat-icon">رمز القسم</label>
                 <select id="cat-icon" class="form-control">
-                  <option value="wheat">سنبلة / مخبوزات</option>
-                  <option value="sweets">حلويات / ضيافة</option>
-                  <option value="deli">ديلي / أجبان وألبان</option>
-                  <option value="star">تواصي / مميز</option>
-                  <option value="grid">تصنيف عام</option>
+                  <option value="wheat">🌾 سنبلة / خبز ومخبوزات</option>
+                  <option value="croissant">🥐 كرواسون / معجنات فرنسية</option>
+                  <option value="pie">🥧 فطائر ومناقيش</option>
+                  <option value="sweets">🍰 حلويات شرقية وغربية</option>
+                  <option value="cake">🎂 قوالب كيك وتورتات</option>
+                  <option value="donut">🍩 دونات ومخبوزات حلوة</option>
+                  <option value="cookie">🍪 كوكيز وبسكويت</option>
+                  <option value="deli">🧀 قسم الديلي / أجبان وألبان</option>
+                  <option value="cheese">🧈 أجبان بلدية وصفراء</option>
+                  <option value="olive">🫒 زيتون ومخللات</option>
+                  <option value="coffee">☕ قهوة ومشروبات</option>
+                  <option value="basket">🧺 ضيافة وسلال هدايا</option>
+                  <option value="star">⭐ تواصي / قسم مميز</option>
+                  <option value="grid">🔲 تصنيف عام</option>
                 </select>
               </div>
             </div>
-            <div style="display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap;">
-              <button type="button" id="cat-cancel-edit-btn" onclick="resetCategoryForm()" class="btn btn-sm btn-muted hidden">إلغاء التعديل</button>
-              <button type="submit" id="cat-save-btn" class="btn btn-sm btn-olive">حفظ القسم</button>
+            <div style="display: flex; gap: 8px; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+              <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                <button type="button" onclick="autoTranslateCategoryFields('ar-to-en')" id="btn-cat-tr-ar-en" class="btn btn-sm btn-outline-gold">ترجمة تلقائية ← EN</button>
+                <button type="button" onclick="autoTranslateCategoryFields('en-to-ar')" id="btn-cat-tr-en-ar" class="btn btn-sm btn-outline-olive">ترجمة تلقائية ← AR</button>
+              </div>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <button type="button" id="cat-cancel-edit-btn" onclick="resetCategoryForm()" class="btn btn-sm btn-muted hidden">إلغاء التعديل</button>
+                <button type="submit" id="cat-save-btn" class="btn btn-sm btn-olive">حفظ القسم</button>
+              </div>
             </div>
           </form>
 
           <div id="categories-manage-list" class="cat-manage-list"></div>
+        </div>
+
+        <!-- تبويب 1.5: ترتيب وإدارة المنتجات السريعة -->
+        <div id="admin-tab-products" class="hidden" style="display: flex; flex-direction: column; gap: 14px;">
+          <div class="perm-box" style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+            <div>
+              <strong id="prod-order-title" style="font-size: 0.9rem; color: var(--crimson);">ترتيب المنتجات في المنيو</strong>
+              <p id="prod-order-desc" style="margin-top: 2px;">اختر القسم لعرض منتجاته وترتيبها بسلاسة، أو أضف منتجاً جديداً مباشرة.</p>
+            </div>
+            <button type="button" onclick="closeAdminPanelModal(); openProductModal(null);" id="btn-panel-add-prod" class="btn btn-sm btn-crimson">+ إضافة منتج جديد</button>
+          </div>
+          <div class="field-group">
+            <label for="admin-order-category-select" id="lbl-admin-order-cat" class="field-label">اختر القسم لترتيب منتجاته</label>
+            <select id="admin-order-category-select" onchange="renderProductsManageList()" class="form-control"></select>
+          </div>
+          <div id="products-manage-list" class="cat-manage-list"></div>
         </div>
 
         <!-- تبويب 2: الشعار والبيانات الرسمية -->
@@ -2113,6 +2140,67 @@
     </div>
   </div>
 
+  <!-- نافذة بيانات الزبون والموقع (GPS) قبل إرسال الطلب لواتساب -->
+  <div id="checkout-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="checkout-modal-title">إتمام الطلب وتأكيد بيانات التوصيل</h3>
+        <button type="button" onclick="closeCheckoutModal()" class="modal-close" aria-label="إغلاق">
+          <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="checkout-form" onsubmit="confirmCheckoutAndSendWhatsApp(event)" class="modal-body">
+        <p id="checkout-modal-desc" style="margin: 0; font-size: 0.85rem; color: var(--text-muted);">
+          يرجى إدخال اسمك ورقم هاتفك وتحديد موقعك عبر GPS لإرسال الطلب مباشرة إلى واتساب مخابز الزعفران:
+        </p>
+
+        <div class="form-grid-2">
+          <div class="field-group">
+            <label id="lbl-chk-name" for="chk-name" class="field-label">اسم الزبون الكامل *</label>
+            <input type="text" id="chk-name" required class="form-control" placeholder="مثال: أحمد المحادين" />
+          </div>
+          <div class="field-group">
+            <label id="lbl-chk-phone" for="chk-phone" class="field-label">رقم الهاتف / الواتساب *</label>
+            <input type="tel" id="chk-phone" required class="form-control" placeholder="077XXXXXXX" />
+          </div>
+        </div>
+
+        <div class="perm-box" style="display: flex; flex-direction: column; gap: 10px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+            <label id="lbl-chk-gps" class="field-label" style="margin: 0;">الموقع الجغرافي (GPS) أو العنوان *</label>
+            <button type="button" onclick="detectCustomerGps('checkout')" id="btn-chk-gps" class="btn btn-sm btn-olive">
+              <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                <circle cx="12" cy="10" r="3" />
+              </svg>
+              <span id="btn-chk-gps-text">تحديد موقعي تلقائياً (GPS)</span>
+            </button>
+          </div>
+
+          <input type="text" id="chk-location" required class="form-control" placeholder="اضغط زر GPS أعلاه أو اكتب عنوانك بالتفصيل..." />
+          <input type="hidden" id="chk-gps-link" />
+          <small id="chk-gps-status" style="font-size: 0.76rem; color: var(--olive); font-weight: 700;"></small>
+        </div>
+
+        <div id="checkout-order-preview" class="perm-box" style="background: #fff9eb; border-color: var(--border-gold); font-size: 0.82rem;"></div>
+
+        <div class="modal-footer" style="margin: 6px -20px -20px; padding: 14px 20px;">
+          <button type="button" onclick="closeCheckoutModal()" id="btn-cancel-checkout" class="btn btn-muted">رجوع للسلة</button>
+          <button type="submit" class="btn btn-whatsapp">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z" />
+            </svg>
+            <span id="btn-confirm-checkout-text">إرسال الطلب الآن عبر واتساب</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- التذييل الرسمي الثابت -->
   <footer class="site-footer">
     <div class="container footer-grid">
@@ -2214,11 +2302,38 @@
       if (iconKey === 'wheat') {
         return `<svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 22 16 8"/><path d="M3.47 12.53 5 11l1.53 1.53a3.5 3.5 0 0 1 0 4.94L5 19l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="M7.47 8.53 9 7l1.53 1.53a3.5 3.5 0 0 1 0 4.94L9 15l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="M11.47 4.53 13 3l1.53 1.53a3.5 3.5 0 0 1 0 4.94L13 11l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/></svg>`;
       }
+      if (iconKey === 'croissant') {
+        return `<svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.6 13.11 5.79-3.21c1.89-1.05 4.79 1.78 3.71 3.71l-3.22 5.81C8.8 23.16.79 15.23 4.6 13.11Z"/><path d="m10.5 9.5-1-2.29C9.2 6.48 8.8 6 8 6H4.5C2.79 6 2 6.5 2 8.5a7.71 7.71 0 0 0 2 4.83"/><path d="M8 6c0-1.55.24-4-2-4-2 0-2.5 2.17-2.5 4"/><path d="m14.5 13.5 2.29 1c.73.3 1.21.7 1.21 1.5v3.5c0 1.71-.5 2.5-2.5 2.5a7.71 7.71 0 0 1-4.83-2"/><path d="M18 16c1.55 0 4-.24 4 2 0 2-2.17 2.5-4 2.5"/></svg>`;
+      }
+      if (iconKey === 'pie') {
+        return `<svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>`;
+      }
       if (iconKey === 'sweets') {
         return `<svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/><path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1"/><path d="M2 21h20"/><path d="M7 8v2"/><path d="M12 8v2"/><path d="M17 8v2"/><path d="M7 4h.01"/><path d="M12 4h.01"/><path d="M17 4h.01"/></svg>`;
       }
+      if (iconKey === 'cake') {
+        return `<svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/><path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1"/><path d="M2 21h20"/><path d="M12 7v4"/><path d="M12 3h.01"/></svg>`;
+      }
+      if (iconKey === 'donut') {
+        return `<svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 10a2.5 2.5 0 0 1-2.4-3H18a2.95 2.95 0 0 1-2.6-4.4 10 10 0 1 0 6.3 7.1c-.3.2-.8.3-1.2.3"/><circle cx="12" cy="12" r="3"/></svg>`;
+      }
+      if (iconKey === 'cookie') {
+        return `<svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5"/><path d="M8.5 8.5v.01"/><path d="M16 15.5v.01"/><path d="M12 12v.01"/><path d="M11 17v.01"/><path d="M7 14v.01"/></svg>`;
+      }
       if (iconKey === 'deli') {
         return `<svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>`;
+      }
+      if (iconKey === 'cheese') {
+        return `<svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3 3 9v9l18 3v-9L15 3Z"/><path d="M3 9l18 3"/><circle cx="9" cy="14" r="1"/><circle cx="15" cy="16" r="1.5"/></svg>`;
+      }
+      if (iconKey === 'olive') {
+        return `<svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="13" rx="6" ry="8"/><path d="M12 5c1-2 3-3 5-3"/><path d="M10 11c0 1.5 1 2.5 2 2.5"/></svg>`;
+      }
+      if (iconKey === 'coffee') {
+        return `<svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg>`;
+      }
+      if (iconKey === 'basket') {
+        return `<svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 11 4-7"/><path d="m19 11-4-7"/><path d="M2 11h20"/><path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8c.9 0 1.8-.7 2-1.6l1.7-7.4"/><path d="m9 11 1 9"/><path d="M4.5 15.5h15"/><path d="m15 11-1 9"/></svg>`;
       }
       if (iconKey === 'star') {
         return `<svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
@@ -2235,6 +2350,7 @@
     // تبدأ null دائماً لضمان أن الوضع الافتراضي عميل عادي بدون فتح لوحات إدارية تلقائياً
     let activeRole = null;
     let cart = [];
+    let pendingSingleCheckoutItem = null;
     let customOrderImages = [];
     let tempProductImage = '';
     let tempLogoImage = '';
@@ -2262,272 +2378,134 @@
 
     let categories = [
       { id: 'all', ar: 'الكل', en: 'All', icon: 'grid', active: true },
-      { id: 'bakery-pastries', ar: 'المخبوزات والمعجنات', en: 'Bakery & Pastries', icon: 'wheat', active: true },
-      { id: 'sweets-hospitality', ar: 'الحلويات والضيافة', en: 'Sweets & Hospitality', icon: 'sweets', active: true },
-      { id: 'deli', ar: 'قسم الديلي', en: 'Deli Section', icon: 'deli', active: true },
+      { id: 'bakery-bread', ar: 'المخبوزات والخبز', en: 'Bakery & Bread', icon: 'wheat', active: true },
+      { id: 'sweets-gateau', ar: 'الحلويات والجاتو', en: 'Sweets & Gateau', icon: 'sweets', active: true },
+      { id: 'deli', ar: 'الديلي', en: 'Deli', icon: 'deli', active: true },
       { id: 'custom-orders', ar: 'قسم التواصي المخصص', en: 'Custom Orders', icon: 'star', active: true }
     ];
 
     let menuItems = [
-      // المخبوزات والمعجنات
-      {
-        id: 101,
-        category: 'bakery-pastries',
-        nameAr: 'خبز حمام طازج (ربطة)',
-        nameEn: 'Fresh Hammam Bread Pack',
-        descAr: 'خبز مخبوز يومياً بقشرة ذهبية خفيفة ولب طري مناسب للوجبات اليومية والسندويشات.',
-        descEn: 'Daily baked bread with a light golden crust and soft crumb for everyday meals.',
-        unitAr: 'ربطة',
-        unitEn: 'Pack',
-        price: 0.50,
-        image: '',
-        available: true,
-        hidden: false
-      },
-      {
-        id: 102,
-        category: 'bakery-pastries',
-        nameAr: 'خبز عربي أبيض كبير',
-        nameEn: 'Large White Arabic Bread',
-        descAr: 'أرغفة طازجة من الفرن مباشرة بسماكة متوازنة وسهولة في اللف والتقديم.',
-        descEn: 'Fresh loaves straight from the oven with balanced thickness for easy wrapping.',
-        unitAr: 'للكيلو',
-        unitEn: 'Per Kg',
-        price: 0.40,
-        image: '',
-        available: true,
-        hidden: false
-      },
-      {
-        id: 103,
-        category: 'bakery-pastries',
-        nameAr: 'خبز القمح الكامل (الأسمر)',
-        nameEn: 'Whole Wheat Brown Bread',
-        descAr: 'محضر من دقيق القمح الكامل مع نكهة حبوب طبيعية وقوام متماسك.',
-        descEn: 'Made from whole wheat flour with natural grain flavor and firm texture.',
-        unitAr: 'للكيلو',
-        unitEn: 'Per Kg',
-        price: 0.65,
-        image: '',
-        available: true,
-        hidden: false
-      },
-      {
-        id: 104,
-        category: 'bakery-pastries',
-        nameAr: 'منقوشة زعتر بزيت الزيتون',
-        nameEn: 'Zaatar & Olive Oil Manousheh',
-        descAr: 'عجينة مخبوزة طازجة مغطاة بخلطة الزعتر والسمسم وزيت الزيتون.',
-        descEn: 'Freshly baked dough topped with zaatar, sesame blend, and olive oil.',
-        unitAr: 'للقطعة',
-        unitEn: 'Per Piece',
-        price: 0.60,
-        image: '',
-        available: true,
-        hidden: false
-      },
-      {
-        id: 105,
-        category: 'bakery-pastries',
-        nameAr: 'فطيرة جبنة عكاوي وحبة البركة',
-        nameEn: 'Akkawi Cheese & Nigella Pie',
-        descAr: 'محشوة بجبنة العكاوي مع لمسة من حبة البركة ومخبوزة حتى تحمر أطرافها.',
-        descEn: 'Filled with Akkawi cheese and nigella seeds, baked until lightly golden.',
-        unitAr: 'للقطعة',
-        unitEn: 'Per Piece',
-        price: 0.85,
-        image: '',
-        available: true,
-        hidden: false
-      },
-      {
-        id: 106,
-        category: 'bakery-pastries',
-        nameAr: 'صفيحة لحمة بلدية بدبس الرمان',
-        nameEn: 'Minced Lamb Sfiha with Pomegranate Molasses',
-        descAr: 'حشوة لحم متبلة مع البصل والطماطم ودبس الرمان على قاعدة عجين مخبوزة طازجة.',
-        descEn: 'Seasoned minced meat with onion, tomato, and pomegranate molasses on fresh dough.',
-        unitAr: 'للقطعة',
-        unitEn: 'Per Piece',
-        price: 1.00,
-        image: '',
-        available: true,
-        hidden: false
-      },
+      // =======================================================================
+      // قسم المخبوزات والخبز (Bakery & Bread - الصفحات 9 و 10 من المرفق)
+      // =======================================================================
+      { id: 101, category: 'bakery-bread', nameAr: 'خبز توست أبيض', nameEn: 'White Toast Bread', descAr: 'خبز توست أبيض - الربطه', descEn: 'White Toast Bread - Pack', unitAr: 'الربطه', unitEn: 'Pack', price: 0.75, image: '', available: true, hidden: false },
+      { id: 102, category: 'bakery-bread', nameAr: 'خبز أبيض محسن', nameEn: 'Enhanced White Bread', descAr: 'خبز أبيض محسن - 1 ك', descEn: 'Enhanced White Bread - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 0.40, image: '', available: true, hidden: false },
+      { id: 103, category: 'bakery-bread', nameAr: 'خبز أبيض عربي كبير', nameEn: 'Large White Arabic Bread', descAr: 'خبز أبيض عربي كبير - 1 ك', descEn: 'Large White Arabic Bread - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 0.32, image: '', available: true, hidden: false },
+      { id: 104, category: 'bakery-bread', nameAr: 'خبز برايز', nameEn: 'Barayez Bread', descAr: 'خبز برايز - الحبه', descEn: 'Barayez Bread - Piece', unitAr: 'الحبه', unitEn: 'Piece', price: 0.05, image: '', available: true, hidden: false },
+      { id: 105, category: 'bakery-bread', nameAr: 'خبز حمام وسط', nameEn: 'Medium Hammam Bread', descAr: 'خبز حمام وسط - الحبة', descEn: 'Medium Hammam Bread - Piece', unitAr: 'الحبة', unitEn: 'Piece', price: 0.05, image: '', available: true, hidden: false },
+      { id: 106, category: 'bakery-bread', nameAr: 'خبز حمام صغير', nameEn: 'Small Hammam Bread', descAr: 'خبز حمام صغير - الحبة', descEn: 'Small Hammam Bread - Piece', unitAr: 'الحبة', unitEn: 'Piece', price: 0.05, image: '', available: true, hidden: false },
+      { id: 107, category: 'bakery-bread', nameAr: 'خبز حمام كبير', nameEn: 'Large Hammam Bread', descAr: 'خبز حمام كبير - الحبة', descEn: 'Large Hammam Bread - Piece', unitAr: 'الحبة', unitEn: 'Piece', price: 0.10, image: '', available: true, hidden: false },
+      { id: 108, category: 'bakery-bread', nameAr: 'خبز برغر', nameEn: 'Burger Bun', descAr: 'خبز برغر - الحبة', descEn: 'Burger Bun - Piece', unitAr: 'الحبة', unitEn: 'Piece', price: 0.10, image: '', available: true, hidden: false },
+      { id: 109, category: 'bakery-bread', nameAr: 'خبز صامون أبيض', nameEn: 'White Samoon Bread', descAr: 'خبز صامون أبيض - الحبه', descEn: 'White Samoon Bread - Piece', unitAr: 'الحبه', unitEn: 'Piece', price: 0.10, image: '', available: true, hidden: false },
+      { id: 110, category: 'bakery-bread', nameAr: 'كعك عجوة تمر', nameEn: 'Date Ajwa Kaak', descAr: 'كعك عجوة تمر - الحبة', descEn: 'Date Ajwa Kaak - Piece', unitAr: 'الحبة', unitEn: 'Piece', price: 0.10, image: '', available: true, hidden: false },
+      { id: 111, category: 'bakery-bread', nameAr: 'مجدلة عجوة زبيب', nameEn: 'Braided Date & Raisin Bread', descAr: 'مجدلة عجوة زبيب - الحبه', descEn: 'Braided Date & Raisin Bread - Piece', unitAr: 'الحبه', unitEn: 'Piece', price: 0.25, image: '', available: true, hidden: false },
+      { id: 112, category: 'bakery-bread', nameAr: 'خبز مشروح', nameEn: 'Mashrouh Bread', descAr: 'خبز مشروح - 1 ك', descEn: 'Mashrouh Bread - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 0.35, image: '', available: true, hidden: false },
+      { id: 113, category: 'bakery-bread', nameAr: 'خبز قمح حبه كامله', nameEn: 'Whole Grain Wheat Bread', descAr: 'خبز قمح حبه كامله - 1 ك', descEn: 'Whole Grain Wheat Bread - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 1.00, image: '', available: true, hidden: false },
+      { id: 114, category: 'bakery-bread', nameAr: 'خبز توست حبة كاملة', nameEn: 'Whole Grain Toast Bread', descAr: 'خبز توست حبة كاملة - الربطه', descEn: 'Whole Grain Toast Bread - Pack', unitAr: 'الربطه', unitEn: 'Pack', price: 1.50, image: '', available: true, hidden: false },
+      { id: 115, category: 'bakery-bread', nameAr: 'خبز مشروح بالحبة الكامله', nameEn: 'Whole Grain Mashrouh Bread', descAr: 'خبز مشروح بالحبة الكامله - 1 ك', descEn: 'Whole Grain Mashrouh Bread - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 1.00, image: '', available: true, hidden: false },
+      { id: 116, category: 'bakery-bread', nameAr: 'خبز حمام بالحبة الكاملة', nameEn: 'Whole Grain Hammam Bread', descAr: 'خبز حمام بالحبة الكاملة - الحبة', descEn: 'Whole Grain Hammam Bread - Piece', unitAr: 'الحبة', unitEn: 'Piece', price: 0.15, image: '', available: true, hidden: false },
+      { id: 117, category: 'bakery-bread', nameAr: 'خبز برغر بالحبه الكاملة', nameEn: 'Whole Grain Burger Bun', descAr: 'خبز برغر بالحبه الكاملة - الحبة', descEn: 'Whole Grain Burger Bun - Piece', unitAr: 'الحبة', unitEn: 'Piece', price: 0.15, image: '', available: true, hidden: false },
+      { id: 118, category: 'bakery-bread', nameAr: 'خبز صامون بالحبة الكامله', nameEn: 'Whole Grain Samoon Bread', descAr: 'خبز صامون بالحبة الكامله - الحبه', descEn: 'Whole Grain Samoon Bread - Piece', unitAr: 'الحبه', unitEn: 'Piece', price: 0.15, image: '', available: true, hidden: false },
+      { id: 119, category: 'bakery-bread', nameAr: 'خبز كهرباء', nameEn: 'Electric Oven Bread', descAr: 'خبز كهرباء - الحبة', descEn: 'Electric Oven Bread - Piece', unitAr: 'الحبة', unitEn: 'Piece', price: 0.25, image: '', available: true, hidden: false },
+      { id: 120, category: 'bakery-bread', nameAr: 'المعجنات بأنواعها', nameEn: 'Assorted Pastries', descAr: 'المعجنات بأنواعها - الحبة', descEn: 'Assorted Pastries - Piece', unitAr: 'الحبة', unitEn: 'Piece', price: 0.25, image: '', available: true, hidden: false },
 
-      // الحلويات والضيافة
-      {
-        id: 201,
-        category: 'sweets-hospitality',
-        nameAr: 'كنافة خشنة بالجبنة',
-        nameEn: 'Coarse Kunafa with Cheese',
-        descAr: 'شعيرات كنافة محمصة بالسمن مع طبقة جبنة مطاطية وفستق مطحون وحلاوة موزونة.',
-        descEn: 'Ghee-toasted kunafa strands with melted cheese, ground pistachio, and balanced syrup.',
-        unitAr: 'للكيلو',
-        unitEn: 'Per Kg',
-        price: 6.50,
-        image: '',
-        available: true,
-        hidden: false
-      },
-      {
-        id: 202,
-        category: 'sweets-hospitality',
-        nameAr: 'بقلاوة مشكلة للضيافة',
-        nameEn: 'Assorted Hospitality Baklava',
-        descAr: 'تشكيلة رقائق مقرمشة محشوة بالفستق والكاجو مناسبة للضيافة والمناسبات.',
-        descEn: 'Crisp pastry assortment filled with pistachio and cashew for hosting and events.',
-        unitAr: 'للكيلو',
-        unitEn: 'Per Kg',
-        price: 9.00,
-        image: '',
-        available: true,
-        hidden: false
-      },
-      {
-        id: 203,
-        category: 'sweets-hospitality',
-        nameAr: 'هريسة باللوز والسمن',
-        nameEn: 'Almond & Ghee Harissa',
-        descAr: 'سميد مخبوز بعناية بالسمن ومزين بأنصاف اللوز لتقديم عملي مع القهوة والشاي.',
-        descEn: 'Carefully baked semolina with ghee and almond halves, ideal with coffee or tea.',
-        unitAr: 'للكيلو',
-        unitEn: 'Per Kg',
-        price: 4.50,
-        image: '',
-        available: true,
-        hidden: false
-      },
-      {
-        id: 204,
-        category: 'sweets-hospitality',
-        nameAr: 'صينية ضيافة حلويات مشكلة',
-        nameEn: 'Mixed Sweets Hospitality Tray',
-        descAr: 'تشكيلة متنوعة من قطع الحلويات الشرقية والغربية جاهزة للتقديم المباشر.',
-        descEn: 'Varied selection of oriental and western sweet pieces ready for serving.',
-        unitAr: 'للصينية',
-        unitEn: 'Per Tray',
-        price: 11.50,
-        image: '',
-        available: true,
-        hidden: false
-      },
+      // =======================================================================
+      // قسم الحلويات والجاتو (Sweets & Gateau - الصفحات 4 إلى 8 من المرفق)
+      // =======================================================================
+      { id: 201, category: 'sweets-gateau', nameAr: 'مشكل بقلاوة حلبي / كاجو', nameEn: 'Mixed Pistachio / Cashew Baklava', descAr: 'مشكل بقلاوة حلبي / كاجو - 1 ك', descEn: 'Mixed Pistachio / Cashew Baklava - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 9.00, image: '', available: true, hidden: false },
+      { id: 202, category: 'sweets-gateau', nameAr: 'مشكل بقلاوة المكسرات', nameEn: 'Mixed Nuts Baklava', descAr: 'مشكل بقلاوة المكسرات - 1 ك', descEn: 'Mixed Nuts Baklava - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 5.00, image: '', available: true, hidden: false },
+      { id: 203, category: 'sweets-gateau', nameAr: 'عش البلبل بالفستق الحلبي حلبي', nameEn: 'Pistachio Bird Nest Baklava', descAr: 'عش البلبل بالفستق الحلبي حلبي - 1 ك', descEn: 'Pistachio Bird Nest Baklava - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 14.00, image: '', available: true, hidden: false },
+      { id: 204, category: 'sweets-gateau', nameAr: 'مشكل بقلاوة فستق حلبي', nameEn: 'Assorted Pistachio Baklava', descAr: 'مشكل بقلاوة فستق حلبي - 1 ك', descEn: 'Assorted Pistachio Baklava - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 14.00, image: '', available: true, hidden: false },
+      { id: 205, category: 'sweets-gateau', nameAr: 'وربات قشطه', nameEn: 'Cream Warbat', descAr: 'وربات قشطه - 1 ك', descEn: 'Cream Warbat - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 2.50, image: '', available: true, hidden: false },
+      { id: 206, category: 'sweets-gateau', nameAr: 'بقلاوة مكسرات', nameEn: 'Nuts Baklava', descAr: 'بقلاوة مكسرات - 1 ك', descEn: 'Nuts Baklava - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 5.00, image: '', available: true, hidden: false },
+      { id: 207, category: 'sweets-gateau', nameAr: 'بسبوسة', nameEn: 'Basbousa', descAr: 'بسبوسة - 1 ك', descEn: 'Basbousa - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 2.50, image: '', available: true, hidden: false },
+      { id: 208, category: 'sweets-gateau', nameAr: 'بسبوسة بالقشطة', nameEn: 'Cream Basbousa', descAr: 'بسبوسة بالقشطة - 1 ك', descEn: 'Cream Basbousa - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 3.00, image: '', available: true, hidden: false },
+      { id: 209, category: 'sweets-gateau', nameAr: 'بسبوسة نوتيلا / لوتس', nameEn: 'Nutella / Lotus Basbousa', descAr: 'بسبوسة نوتيلا / لوتس - 1 ك', descEn: 'Nutella / Lotus Basbousa - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 5.00, image: '', available: true, hidden: false },
+      { id: 210, category: 'sweets-gateau', nameAr: 'هريسة اللوز', nameEn: 'Almond Harissa', descAr: 'هريسة اللوز - 1 ك', descEn: 'Almond Harissa - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 3.00, image: '', available: true, hidden: false },
+      { id: 211, category: 'sweets-gateau', nameAr: 'نبكية المكسرات', nameEn: 'Nuts Nabakiyeh', descAr: 'نبكية المكسرات - 1 ك', descEn: 'Nuts Nabakiyeh - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 5.00, image: '', available: true, hidden: false },
+      { id: 212, category: 'sweets-gateau', nameAr: 'كرات جوز الهند (علبة)', nameEn: 'Coconut Balls (Box)', descAr: 'كرات جوز الهند - علبة', descEn: 'Coconut Balls - Box', unitAr: 'علبة', unitEn: 'Box', price: 2.00, image: '', available: true, hidden: false },
+      { id: 213, category: 'sweets-gateau', nameAr: 'دحدح', nameEn: 'Dahdah', descAr: 'دحدح - 1 ك', descEn: 'Dahdah - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 2.50, image: '', available: true, hidden: false },
+      { id: 214, category: 'sweets-gateau', nameAr: 'معمول تمر المدارس', nameEn: 'School Date Maamoul', descAr: 'معمول تمر المدارس - الحبة', descEn: 'School Date Maamoul - Piece', unitAr: 'الحبة', unitEn: 'Piece', price: 0.15, image: '', available: true, hidden: false },
+      { id: 215, category: 'sweets-gateau', nameAr: 'غريبة , معمول التمر, كوكيز, برازق', nameEn: 'Ghraybeh, Date Maamoul, Cookies, Barazek', descAr: 'غريبة , معمول التمر, كوكيز, برازق - 1 ك', descEn: 'Ghraybeh, Date Maamoul, Cookies, Barazek - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 4.00, image: '', available: true, hidden: false },
+      { id: 216, category: 'sweets-gateau', nameAr: 'مهاوي الزعفران', nameEn: 'Zaafran Mahawi', descAr: 'مهاوي الزعفران - 1 ك', descEn: 'Zaafran Mahawi - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 4.00, image: '', available: true, hidden: false },
+      { id: 217, category: 'sweets-gateau', nameAr: 'جمبري', nameEn: 'Jambari Sweets', descAr: 'جمبري - 1 ك', descEn: 'Jambari Sweets - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 4.00, image: '', available: true, hidden: false },
+      { id: 218, category: 'sweets-gateau', nameAr: 'إكلير', nameEn: 'Eclair', descAr: 'إكلير - الحبة', descEn: 'Eclair - Piece', unitAr: 'الحبة', unitEn: 'Piece', price: 0.50, image: '', available: true, hidden: false },
+      { id: 219, category: 'sweets-gateau', nameAr: 'السباليه', nameEn: 'Sable Biscuits', descAr: 'السباليه - 1 ك', descEn: 'Sable Biscuits - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 7.00, image: '', available: true, hidden: false },
+      { id: 220, category: 'sweets-gateau', nameAr: 'شكولاتة كرات', nameEn: 'Chocolate Balls', descAr: 'شكولاتة كرات - 1 ك', descEn: 'Chocolate Balls - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 5.00, image: '', available: true, hidden: false },
+      { id: 221, category: 'sweets-gateau', nameAr: 'كيك الهافانا', nameEn: 'Havana Cake', descAr: 'كيك الهافانا - 1 ك', descEn: 'Havana Cake - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 6.00, image: '', available: true, hidden: false },
+      { id: 222, category: 'sweets-gateau', nameAr: 'تارت ميني', nameEn: 'Mini Tart', descAr: 'تارت ميني - 1 ك', descEn: 'Mini Tart - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 5.00, image: '', available: true, hidden: false },
+      { id: 223, category: 'sweets-gateau', nameAr: 'حلا الشام / اللوتس / الاريو', nameEn: 'Hala Al-Sham / Lotus / Oreo', descAr: 'حلا الشام / اللوتس / الاريو - 1 ك', descEn: 'Hala Al-Sham / Lotus / Oreo - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 5.00, image: '', available: true, hidden: false },
+      { id: 224, category: 'sweets-gateau', nameAr: 'كرات البوندي الملونه (جوز الهند)', nameEn: 'Colored Bounty Coconut Balls', descAr: 'كرات البوندي الملونه (جوز الهند) - 1 ك', descEn: 'Colored Bounty Coconut Balls - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 5.00, image: '', available: true, hidden: false },
+      { id: 225, category: 'sweets-gateau', nameAr: 'كيكة التمر', nameEn: 'Date Cake', descAr: 'كيكة التمر - قالب', descEn: 'Date Cake - Mold', unitAr: 'قالب', unitEn: 'Mold', price: 3.00, image: '', available: true, hidden: false },
+      { id: 226, category: 'sweets-gateau', nameAr: 'كعب الغزال', nameEn: 'Kaab Al-Ghazal', descAr: 'كعب الغزال - 1 ك', descEn: 'Kaab Al-Ghazal - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 3.00, image: '', available: true, hidden: false },
+      { id: 227, category: 'sweets-gateau', nameAr: 'موالح أصابع', nameEn: 'Savory Finger Biscuits', descAr: 'موالح أصابع - العلبه', descEn: 'Savory Finger Biscuits - Box', unitAr: 'العلبه', unitEn: 'Box', price: 1.00, image: '', available: true, hidden: false },
+      { id: 228, category: 'sweets-gateau', nameAr: 'انجلش كيك بالحبة الكاملة', nameEn: 'Whole Grain English Cake', descAr: 'انجلش كيك بالحبة الكاملة - قالب', descEn: 'Whole Grain English Cake - Mold', unitAr: 'قالب', unitEn: 'Mold', price: 3.00, image: '', available: true, hidden: false },
+      { id: 229, category: 'sweets-gateau', nameAr: 'انجلش كيك', nameEn: 'English Cake', descAr: 'انجلش كيك - قالب', descEn: 'English Cake - Mold', unitAr: 'قالب', unitEn: 'Mold', price: 2.00, image: '', available: true, hidden: false },
+      { id: 230, category: 'sweets-gateau', nameAr: 'كب كيك', nameEn: 'Cupcake', descAr: 'كب كيك - الحبة', descEn: 'Cupcake - Piece', unitAr: 'الحبة', unitEn: 'Piece', price: 0.25, image: '', available: true, hidden: false },
+      { id: 231, category: 'sweets-gateau', nameAr: 'موس كيك', nameEn: 'Mousse Cake', descAr: 'موس كيك - كاسة', descEn: 'Mousse Cake - Cup', unitAr: 'كاسة', unitEn: 'Cup', price: 0.50, image: '', available: true, hidden: false },
+      { id: 232, category: 'sweets-gateau', nameAr: 'مهلبية', nameEn: 'Muhallebi Pudding', descAr: 'مهلبية - علبة', descEn: 'Muhallebi Pudding - Cup', unitAr: 'علبة', unitEn: 'Cup', price: 0.50, image: '', available: true, hidden: false },
+      { id: 233, category: 'sweets-gateau', nameAr: 'كريك كراميل', nameEn: 'Creme Caramel', descAr: 'كريك كراميل - علبة', descEn: 'Creme Caramel - Cup', unitAr: 'علبة', unitEn: 'Cup', price: 0.50, image: '', available: true, hidden: false },
+      { id: 234, category: 'sweets-gateau', nameAr: 'جلي', nameEn: 'Jelly Cup', descAr: 'جلي - العلبه', descEn: 'Jelly Cup - Cup', unitAr: 'العلبه', unitEn: 'Cup', price: 0.50, image: '', available: true, hidden: false },
+      { id: 235, category: 'sweets-gateau', nameAr: 'دونات محشي', nameEn: 'Filled Donut', descAr: 'دونات محشي - الحبه', descEn: 'Filled Donut - Piece', unitAr: 'الحبه', unitEn: 'Piece', price: 0.50, image: '', available: true, hidden: false },
+      { id: 236, category: 'sweets-gateau', nameAr: 'دونات', nameEn: 'Donut', descAr: 'دونات - الحبة', descEn: 'Donut - Piece', unitAr: 'الحبة', unitEn: 'Piece', price: 0.35, image: '', available: true, hidden: false },
+      { id: 237, category: 'sweets-gateau', nameAr: 'فخارة الكيكه التركيه', nameEn: 'Turkish Cake Clay Pot', descAr: 'فخارة الكيكه التركيه - صحن', descEn: 'Turkish Cake Clay Pot - Plate', unitAr: 'صحن', unitEn: 'Plate', price: 1.00, image: '', available: true, hidden: false },
+      { id: 238, category: 'sweets-gateau', nameAr: 'تارت', nameEn: 'Tart', descAr: 'تارت - 1 ك', descEn: 'Tart - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 5.00, image: '', available: true, hidden: false },
+      { id: 239, category: 'sweets-gateau', nameAr: 'جاتو (قالب صغير)', nameEn: 'Gateau (Small Cake)', descAr: 'جاتو - قالب صغير', descEn: 'Gateau - Small Cake', unitAr: 'قالب صغير', unitEn: 'Small Cake', price: 6.00, image: '', available: true, hidden: false },
+      { id: 240, category: 'sweets-gateau', nameAr: 'جاتو (قالب وسط)', nameEn: 'Gateau (Medium Cake)', descAr: 'جاتو - قالب وسط', descEn: 'Gateau - Medium Cake', unitAr: 'قالب وسط', unitEn: 'Medium Cake', price: 7.00, image: '', available: true, hidden: false },
+      { id: 241, category: 'sweets-gateau', nameAr: 'جاتو (قالب كبير)', nameEn: 'Gateau (Large Cake)', descAr: 'جاتو - قالب كبير', descEn: 'Gateau - Large Cake', unitAr: 'قالب كبير', unitEn: 'Large Cake', price: 9.00, image: '', available: true, hidden: false },
+      { id: 242, category: 'sweets-gateau', nameAr: 'جاتو (الحبة)', nameEn: 'Gateau Piece', descAr: 'جاتو - الحبة', descEn: 'Gateau - Piece', unitAr: 'الحبة', unitEn: 'Piece', price: 0.50, image: '', available: true, hidden: false },
+      { id: 243, category: 'sweets-gateau', nameAr: 'جاتو سوبر', nameEn: 'Super Gateau Piece', descAr: 'جاتو سوبر - الحبة', descEn: 'Super Gateau Piece - Piece', unitAr: 'الحبة', unitEn: 'Piece', price: 0.75, image: '', available: true, hidden: false },
+      { id: 244, category: 'sweets-gateau', nameAr: 'عقال الشايب', nameEn: 'Eqal Al-Shayeb Sweet', descAr: 'عقال الشايب - 1 ك', descEn: 'Eqal Al-Shayeb Sweet - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 3.00, image: '', available: true, hidden: false },
+      { id: 245, category: 'sweets-gateau', nameAr: 'عش البلبل اللوتس / نوتيلا', nameEn: 'Lotus / Nutella Bird Nest', descAr: 'عش البلبل اللوتس / نوتيلا - 1 ك', descEn: 'Lotus / Nutella Bird Nest - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 5.00, image: '', available: true, hidden: false },
+      { id: 246, category: 'sweets-gateau', nameAr: 'حلاوة الجبن', nameEn: 'Halawet El Jibn', descAr: 'حلاوة الجبن - 1 ك', descEn: 'Halawet El Jibn - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 4.00, image: '', available: true, hidden: false },
+      { id: 247, category: 'sweets-gateau', nameAr: 'كرات جوز الهند (1 ك)', nameEn: 'Coconut Balls (1 Kg)', descAr: 'كرات جوز الهند - 1 ك', descEn: 'Coconut Balls - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 3.00, image: '', available: true, hidden: false },
+      { id: 248, category: 'sweets-gateau', nameAr: 'عوامة / أصابع زينب كرابيج حلب بلح الشام', nameEn: 'Awameh / Zainab Fingers / Balah El Sham', descAr: 'عوامة / أصابع زينب كرابيج حلب بلح الشام - 1 ك', descEn: 'Awameh / Zainab Fingers / Balah El Sham - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 2.00, image: '', available: true, hidden: false },
+      { id: 249, category: 'sweets-gateau', nameAr: 'فطير مشلتت', nameEn: 'Feteer Meshaltet', descAr: 'فطير مشلتت - الحبة', descEn: 'Feteer Meshaltet - Piece', unitAr: 'الحبة', unitEn: 'Piece', price: 1.00, image: '', available: true, hidden: false },
 
-      // قسم الديلي (أجبان متنوعة وألبان ومخللات)
-      {
-        id: 301,
-        category: 'deli',
-        nameAr: 'جبنة بلدية بيضاء طازجة',
-        nameEn: 'Fresh White Baladi Cheese',
-        descAr: 'جبنة بيضاء متماسكة بملوحة معتدلة من قسم الديلي، مناسبة للإفطار والعشاء.',
-        descEn: 'Firm white cheese with balanced salt from the Deli section for breakfast or dinner.',
-        unitAr: 'للكيلو',
-        unitEn: 'Per Kg',
-        price: 5.50,
-        image: '',
-        available: true,
-        hidden: false
-      },
-      {
-        id: 302,
-        category: 'deli',
-        nameAr: 'جبنة نابلسية مغلية بالحبة السوداء',
-        nameEn: 'Boiled Nabulsi Cheese with Nigella',
-        descAr: 'جبنة نابلسية منكهة بالمحلب والمستكة وحبة البركة، ممتازة للأكل المباشر أو القلي.',
-        descEn: 'Nabulsi cheese flavored with mahlab, mastic, and nigella seeds for fresh or pan use.',
-        unitAr: 'للكيلو',
-        unitEn: 'Per Kg',
-        price: 6.00,
-        image: '',
-        available: true,
-        hidden: false
-      },
-      {
-        id: 303,
-        category: 'deli',
-        nameAr: 'جبنة قشقوان صفراء مقطعة',
-        nameEn: 'Sliced Yellow Kashkaval Cheese',
-        descAr: 'شرائح جبنة قشقوان غنية بالنكهة مناسبة للسندويشات الساخنة والباردة وأطباق الفطور.',
-        descEn: 'Flavorful yellow Kashkaval slices suitable for hot or cold sandwiches and breakfast.',
-        unitAr: 'للكيلو',
-        unitEn: 'Per Kg',
-        price: 7.25,
-        image: '',
-        available: true,
-        hidden: false
-      },
-      {
-        id: 304,
-        category: 'deli',
-        nameAr: 'لبنة جرشية مكورة بزيت الزيتون',
-        nameEn: 'Jerashi Labneh Balls in Olive Oil',
-        descAr: 'كرات لبنة مصفاة ومغمورة بزيت الزيتون تحفظ قوامها ونكهتها الغنية.',
-        descEn: 'Strained labneh balls preserved in olive oil keeping their rich texture and taste.',
-        unitAr: 'علبة 500 غم',
-        unitEn: '500g Jar',
-        price: 3.75,
-        image: '',
-        available: true,
-        hidden: false
-      },
-      {
-        id: 305,
-        category: 'deli',
-        nameAr: 'لبن رائب بلدي طازج',
-        nameEn: 'Fresh Baladi Yogurt',
-        descAr: 'لبن رائب محضر يومياً بقوام ناعم ومذاق معتدل من منتجات الألبان في قسم الديلي.',
-        descEn: 'Daily prepared yogurt with smooth consistency and mild taste from our Deli dairy.',
-        unitAr: 'للكيلو',
-        unitEn: 'Per Kg',
-        price: 1.50,
-        image: '',
-        available: true,
-        hidden: false
-      },
-      {
-        id: 306,
-        category: 'deli',
-        nameAr: 'زيتون أخضر ومخللات مشكلة',
-        nameEn: 'Green Olives & Mixed Pickles',
-        descAr: 'زيتون أخضر مكبوس مع تشكيلة مخللات مقرمشة من الخيار والفلفل واللفت.',
-        descEn: 'Cured green olives with crisp mixed pickles including cucumber, chili, and turnip.',
-        unitAr: 'للكيلو',
-        unitEn: 'Per Kg',
-        price: 3.25,
-        image: '',
-        available: true,
-        hidden: false
-      },
+      // =======================================================================
+      // قسم الديلي (Deli - الصفحات 1 إلى 3 من المرفق)
+      // =======================================================================
+      { id: 301, category: 'deli', nameAr: 'حبش الفاخر', nameEn: 'Deluxe Smoked Turkey', descAr: 'حبش الفاخر - 1 ك', descEn: 'Deluxe Smoked Turkey - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 6.00, image: '', available: true, hidden: false },
+      { id: 302, category: 'deli', nameAr: 'سنيورة نعمه', nameEn: 'Nemeh Mortadella', descAr: 'سنيورة نعمه - 1 ك', descEn: 'Nemeh Mortadella - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 4.50, image: '', available: true, hidden: false },
+      { id: 303, category: 'deli', nameAr: 'سنيوره حبش', nameEn: 'Turkey Mortadella', descAr: 'سنيوره حبش - 1 ك', descEn: 'Turkey Mortadella - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 4.00, image: '', available: true, hidden: false },
+      { id: 304, category: 'deli', nameAr: 'سنيورة', nameEn: 'Classic Mortadella', descAr: 'سنيورة - 1 ك', descEn: 'Classic Mortadella - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 3.50, image: '', available: true, hidden: false },
+      { id: 305, category: 'deli', nameAr: 'جبنة موزريلا', nameEn: 'Mozzarella Cheese', descAr: 'جبنة موزريلا - 1 ك', descEn: 'Mozzarella Cheese - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 5.75, image: '', available: true, hidden: false },
+      { id: 306, category: 'deli', nameAr: 'جبنة شيدر', nameEn: 'Cheddar Cheese', descAr: 'جبنة شيدر - 1 ك', descEn: 'Cheddar Cheese - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 6.50, image: '', available: true, hidden: false },
+      { id: 307, category: 'deli', nameAr: 'جبنة فيتا', nameEn: 'Feta Cheese', descAr: 'جبنة فيتا - 1 ك', descEn: 'Feta Cheese - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 4.50, image: '', available: true, hidden: false },
+      { id: 308, category: 'deli', nameAr: 'جبنة حلوم', nameEn: 'Halloumi Cheese', descAr: 'جبنة حلوم - 1 ك', descEn: 'Halloumi Cheese - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 7.50, image: '', available: true, hidden: false },
+      { id: 309, category: 'deli', nameAr: 'جبنة سنابل', nameEn: 'Sanabel Cheese', descAr: 'جبنة سنابل - 1 ك', descEn: 'Sanabel Cheese - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 7.50, image: '', available: true, hidden: false },
+      { id: 310, category: 'deli', nameAr: 'جبنة عكاوي', nameEn: 'Akkawi Cheese', descAr: 'جبنة عكاوي - 1 ك', descEn: 'Akkawi Cheese - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 6.00, image: '', available: true, hidden: false },
+      { id: 311, category: 'deli', nameAr: 'جبنة مبسترة', nameEn: 'Pasteurized Cheese', descAr: 'جبنة مبسترة - 1 ك', descEn: 'Pasteurized Cheese - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 4.50, image: '', available: true, hidden: false },
+      { id: 312, category: 'deli', nameAr: 'جبنة قشقوان بقري', nameEn: 'Cow Kashkaval Cheese', descAr: 'جبنة قشقوان بقري - 1 ك', descEn: 'Cow Kashkaval Cheese - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 7.00, image: '', available: true, hidden: false },
+      { id: 313, category: 'deli', nameAr: 'جبنة حلوة مغلية', nameEn: 'Boiled Sweet Cheese', descAr: 'جبنة حلوة مغلية - 1 ك', descEn: 'Boiled Sweet Cheese - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 5.50, image: '', available: true, hidden: false },
+      { id: 314, category: 'deli', nameAr: 'لبنة طرية مزرعة', nameEn: 'Farm Soft Labneh', descAr: 'لبنة طرية مزرعة - 1 ك', descEn: 'Farm Soft Labneh - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 3.00, image: '', available: true, hidden: false },
+      { id: 315, category: 'deli', nameAr: 'لبنة جرشية المزرعة', nameEn: 'Farm Jerashi Labneh', descAr: 'لبنة جرشية المزرعة - 1 ك', descEn: 'Farm Jerashi Labneh - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 3.50, image: '', available: true, hidden: false },
+      { id: 316, category: 'deli', nameAr: 'لبنة هنغاريه', nameEn: 'Hungarian Labneh', descAr: 'لبنة هنغاريه - 1 ك', descEn: 'Hungarian Labneh - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 4.00, image: '', available: true, hidden: false },
+      { id: 317, category: 'deli', nameAr: 'لبنه مع مقدوس', nameEn: 'Labneh with Makdous', descAr: 'لبنه مع مقدوس - 1 ك', descEn: 'Labneh with Makdous - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 5.00, image: '', available: true, hidden: false },
+      { id: 318, category: 'deli', nameAr: 'لبنة بالزيت عدة نكهات', nameEn: 'Flavored Labneh in Olive Oil', descAr: 'لبنة بالزيت عدة نكهات - 1 ك', descEn: 'Flavored Labneh in Olive Oil - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 6.50, image: '', available: true, hidden: false },
+      { id: 319, category: 'deli', nameAr: 'جميد سائل مبستر', nameEn: 'Pasteurized Liquid Jameed', descAr: 'جميد سائل مبستر - 1 ك', descEn: 'Pasteurized Liquid Jameed - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 3.00, image: '', available: true, hidden: false },
+      { id: 320, category: 'deli', nameAr: 'شنينة المزرعة', nameEn: 'Farm Labaneh Drink (Shanina)', descAr: 'شنينة المزرعة - 1 ك', descEn: 'Farm Labaneh Drink (Shanina) - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 0.80, image: '', available: true, hidden: false },
+      { id: 321, category: 'deli', nameAr: 'حلاوة بالفستق', nameEn: 'Pistachio Halawa', descAr: 'حلاوة بالفستق - 1 ك', descEn: 'Pistachio Halawa - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 3.00, image: '', available: true, hidden: false },
+      { id: 322, category: 'deli', nameAr: 'مربى حل', nameEn: 'Sesame Tahini Jam (Hal)', descAr: 'مربى حل - 1 ك', descEn: 'Sesame Tahini Jam (Hal) - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 2.75, image: '', available: true, hidden: false },
+      { id: 323, category: 'deli', nameAr: 'دبس تمر', nameEn: 'Date Molasses', descAr: 'دبس تمر - 1 ك', descEn: 'Date Molasses - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 3.00, image: '', available: true, hidden: false },
+      { id: 324, category: 'deli', nameAr: 'دبس فليفلة', nameEn: 'Red Pepper Paste', descAr: 'دبس فليفلة - 1 ك', descEn: 'Red Pepper Paste - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 3.00, image: '', available: true, hidden: false },
+      { id: 325, category: 'deli', nameAr: 'شطة حمراء', nameEn: 'Red Chili Sauce', descAr: 'شطة حمراء - 1 ك', descEn: 'Red Chili Sauce - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 1.75, image: '', available: true, hidden: false },
+      { id: 326, category: 'deli', nameAr: 'مخلل مشكل', nameEn: 'Mixed Pickles', descAr: 'مخلل مشكل - 1 ك', descEn: 'Mixed Pickles - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 1.50, image: '', available: true, hidden: false },
+      { id: 327, category: 'deli', nameAr: 'سلطة مخلل زيتون', nameEn: 'Pickled Olive Salad', descAr: 'سلطة مخلل زيتون - 1 ك', descEn: 'Pickled Olive Salad - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 2.50, image: '', available: true, hidden: false },
+      { id: 328, category: 'deli', nameAr: 'سلطة مخلل فليفلة', nameEn: 'Pickled Pepper Salad', descAr: 'سلطة مخلل فليفلة - 1 ك', descEn: 'Pickled Pepper Salad - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 4.00, image: '', available: true, hidden: false },
+      { id: 329, category: 'deli', nameAr: 'مخلل زيتون 1', nameEn: 'Pickled Olives 1', descAr: 'مخلل زيتون 1 - 1 ك', descEn: 'Pickled Olives 1 - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 3.50, image: '', available: true, hidden: false },
+      { id: 330, category: 'deli', nameAr: 'مخلل زيتون 2', nameEn: 'Pickled Olives 2', descAr: 'مخلل زيتون 2 - 1 ك', descEn: 'Pickled Olives 2 - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 3.25, image: '', available: true, hidden: false },
+      { id: 331, category: 'deli', nameAr: 'مخلل زيتون نبالي', nameEn: 'Nabali Pickled Olives', descAr: 'مخلل زيتون نبالي - 1 ك', descEn: 'Nabali Pickled Olives - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 2.50, image: '', available: true, hidden: false },
+      { id: 332, category: 'deli', nameAr: 'مخلل زيتون شرائح', nameEn: 'Sliced Pickled Olives', descAr: 'مخلل زيتون شرائح - 1 ك', descEn: 'Sliced Pickled Olives - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 5.00, image: '', available: true, hidden: false },
+      { id: 333, category: 'deli', nameAr: 'مخلل خيار بيبي', nameEn: 'Baby Cucumber Pickles', descAr: 'مخلل خيار بيبي - 1 ك', descEn: 'Baby Cucumber Pickles - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 2.50, image: '', available: true, hidden: false },
+      { id: 334, category: 'deli', nameAr: 'مخلل مقدوس بلدي', nameEn: 'Baladi Pickled Makdous', descAr: 'مخلل مقدوس بلدي - 1 ك', descEn: 'Baladi Pickled Makdous - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 3.25, image: '', available: true, hidden: false },
+      { id: 335, category: 'deli', nameAr: 'مخلل لفت', nameEn: 'Turnip Pickles', descAr: 'مخلل لفت - 1 ك', descEn: 'Turnip Pickles - 1 Kg', unitAr: '1 ك', unitEn: '1 Kg', price: 1.25, image: '', available: true, hidden: false },
 
-      // قسم التواصي المخصص
-      {
-        id: 401,
-        category: 'custom-orders',
-        nameAr: 'توصية صواني معجنات ومناسبات',
-        nameEn: 'Custom Pastry Trays for Events',
-        descAr: 'تحضير صواني معجنات وفطائر حسب العدد والموعد المطلوب مع إمكانية إرفاق صورة للتنسيق.',
-        descEn: 'Prepared pastry trays tailored to guest count and schedule with reference photo support.',
-        unitAr: 'حسب التوصية',
-        unitEn: 'Custom Order',
-        price: 10.00,
-        image: '',
-        available: true,
-        hidden: false
-      },
-      {
-        id: 402,
-        category: 'custom-orders',
-        nameAr: 'توصية قالب كيك بتصميم خاص',
-        nameEn: 'Custom Designed Celebration Cake',
-        descAr: 'تنفيذ قوالب كيك للمناسبات الخاصة حسب النكهة والحجم والصورة المرفقة في خانة التواصي.',
-        descEn: 'Celebration cakes crafted by flavor, size, and reference image in Custom Orders.',
-        unitAr: 'حسب التوصية',
-        unitEn: 'Custom Order',
-        price: 15.00,
-        image: '',
-        available: true,
-        hidden: false
-      }
+      // =======================================================================
+      // قسم التواصي المخصص (Custom Orders)
+      // =======================================================================
+      { id: 401, category: 'custom-orders', nameAr: 'توصية صواني معجنات ومناسبات', nameEn: 'Custom Pastry Trays for Events', descAr: 'تحضير صواني معجنات وفطائر حسب العدد والموعد المطلوب مع إمكانية إرفاق صورة للتنسيق.', descEn: 'Prepared pastry trays tailored to guest count and schedule with reference photo support.', unitAr: 'حسب التوصية', unitEn: 'Custom Order', price: 10.00, image: '', available: true, hidden: false },
+      { id: 402, category: 'custom-orders', nameAr: 'توصية قالب كيك بتصميم خاص', nameEn: 'Custom Designed Celebration Cake', descAr: 'تنفيذ قوالب كيك للمناسبات الخاصة حسب النكهة والحجم والصورة المرفقة في خانة التواصي.', descEn: 'Celebration cakes crafted by flavor, size, and reference image in Custom Orders.', unitAr: 'حسب التوصية', unitEn: 'Custom Order', price: 15.00, image: '', available: true, hidden: false }
     ];
 
     /* =========================================================================
@@ -2561,6 +2539,25 @@
         hideBtn: 'إخفاء',
         showBtn: 'إظهار',
         deleteBtn: 'حذف',
+        toggleStockBtn: 'تبديل التوفر',
+        duplicateBtn: 'نسخ',
+        moveUpBtn: 'تقديم ▲',
+        moveDownBtn: 'تأخير ▼',
+        checkoutTitle: 'إتمام الطلب وتأكيد بيانات التوصيل',
+        checkoutDesc: 'يرجى إدخال اسمك ورقم هاتفك وتحديد موقعك عبر GPS لإرسال الطلب مباشرة إلى واتساب مخابز الزعفران:',
+        lblChkName: 'اسم الزبون الكامل *',
+        chkNamePh: 'مثال: أحمد المحادين',
+        lblChkPhone: 'رقم الهاتف / الواتساب *',
+        chkPhonePh: '077XXXXXXX',
+        lblChkGps: 'الموقع الجغرافي (GPS) أو العنوان *',
+        btnChkGps: 'تحديد موقعي تلقائياً (GPS)',
+        chkLocPh: 'اضغط زر GPS أعلاه أو اكتب عنوانك بالتفصيل...',
+        btnCancelChk: 'رجوع للسلة',
+        btnConfirmChk: 'إرسال الطلب الآن عبر واتساب',
+        gpsDetecting: 'جاري التقاط إحداثيات موقعك عبر GPS...',
+        gpsSuccess: 'تم التقاط موقعك بنجاح وإرفاق رابط خرائط جوجل.',
+        gpsDenied: 'تعذر الوصول للموقع تلقائياً، يرجى كتابة العنوان يدوياً.',
+        fillCheckoutToast: 'يرجى إدخال الاسم ورقم الهاتف والموقع قبل الإرسال.',
         taxInclusiveNote: 'شامل الضريبة',
         taxExclusiveNote: (r) => `+ ${r}% ضريبة`,
         cartBtnLabel: 'سلة الطلبات',
@@ -2625,6 +2622,12 @@
         loginAdminBtn: 'دخول كـ Admin',
         addProdModalTitle: 'إضافة صنف جديد',
         editProdModalTitle: 'تعديل بيانات الصنف (Admin)',
+        autoTranslateLabel: 'ترجمة تلقائية عند الحفظ إذا تُرك أحد الحقول فارغاً',
+        trArToEnBtn: 'عربي ← English',
+        trEnToArBtn: 'English ← عربي',
+        translatingToast: 'جاري الترجمة التلقائية...',
+        translatedToast: 'تمت الترجمة التلقائية بنجاح',
+        translateFallbackToast: 'تمت الترجمة عبر القاموس المحلي',
         cancelBtn: 'إلغاء',
         saveProdBtn: 'حفظ الصنف',
         footerBrand: 'مخابز الزعفران (Zaafran Bakeries)',
@@ -2659,6 +2662,25 @@
         hideBtn: 'Hide',
         showBtn: 'Show',
         deleteBtn: 'Delete',
+        toggleStockBtn: 'Toggle Stock',
+        duplicateBtn: 'Duplicate',
+        moveUpBtn: 'Move Up ▲',
+        moveDownBtn: 'Move Down ▼',
+        checkoutTitle: 'Complete Order & Delivery Info',
+        checkoutDesc: 'Please enter your name, phone number, and GPS location to send your order directly to Zaafran Bakeries WhatsApp:',
+        lblChkName: 'Customer Full Name *',
+        chkNamePh: 'e.g. Ahmad Al-Mahadin',
+        lblChkPhone: 'Phone / WhatsApp Number *',
+        chkPhonePh: '077XXXXXXX',
+        lblChkGps: 'GPS Location or Address *',
+        btnChkGps: 'Detect My Location (GPS)',
+        chkLocPh: 'Tap GPS button above or type your detailed address...',
+        btnCancelChk: 'Back to Cart',
+        btnConfirmChk: 'Send Order Now via WhatsApp',
+        gpsDetecting: 'Capturing your GPS coordinates...',
+        gpsSuccess: 'Location captured & Google Maps link attached.',
+        gpsDenied: 'Could not detect GPS automatically, please enter address manually.',
+        fillCheckoutToast: 'Please enter your name, phone number, and location first.',
         taxInclusiveNote: 'Tax Included',
         taxExclusiveNote: (r) => `+ ${r}% Tax`,
         cartBtnLabel: 'Order Cart',
@@ -2723,6 +2745,12 @@
         loginAdminBtn: 'Login as Admin',
         addProdModalTitle: 'Add New Item',
         editProdModalTitle: 'Edit Item Details (Admin)',
+        autoTranslateLabel: 'Auto-translate on save if a language field is left empty',
+        trArToEnBtn: 'AR → EN',
+        trEnToArBtn: 'EN → AR',
+        translatingToast: 'Auto-translating...',
+        translatedToast: 'Auto-translated successfully',
+        translateFallbackToast: 'Translated using local bakery glossary',
         cancelBtn: 'Cancel',
         saveProdBtn: 'Save Item',
         footerBrand: 'Zaafran Bakeries (مخابز الزعفران)',
@@ -2867,6 +2895,9 @@
       setText('btn-login-staff', t.loginStaffBtn);
       setText('btn-login-admin', t.loginAdminBtn);
 
+      setText('lbl-prod-auto-translate', t.autoTranslateLabel);
+      setText('btn-tr-ar-en', t.trArToEnBtn);
+      setText('btn-tr-en-ar', t.trEnToArBtn);
       setText('btn-cancel-product', t.cancelBtn);
       setText('btn-save-product', t.saveProdBtn);
 
@@ -2874,6 +2905,18 @@
       setText('footer-desc', t.footerDesc);
       setText('footer-phone-label', t.footerPhoneLabel);
       setText('footer-fb-text', t.footerFbText);
+
+      setText('checkout-modal-title', t.checkoutTitle);
+      setText('checkout-modal-desc', t.checkoutDesc);
+      setText('lbl-chk-name', t.lblChkName);
+      setPlaceholder('chk-name', t.chkNamePh);
+      setText('lbl-chk-phone', t.lblChkPhone);
+      setPlaceholder('chk-phone', t.chkPhonePh);
+      setText('lbl-chk-gps', t.lblChkGps);
+      setText('btn-chk-gps-text', t.btnChkGps);
+      setPlaceholder('chk-location', t.chkLocPh);
+      setText('btn-cancel-checkout', t.btnCancelChk);
+      setText('btn-confirm-checkout-text', t.btnConfirmChk);
 
       updateRoleUI();
     }
@@ -3001,10 +3044,15 @@
 
         let roleControls = '';
         if (activeRole === 'admin') {
+          const itemIdx = menuItems.findIndex(m => m.id === item.id);
           roleControls = `
             <div class="role-card-bar">
               <button type="button" onclick="openProductModal(${item.id})" class="btn btn-sm btn-outline-gold">${t.editBtn}</button>
-              <button type="button" onclick="toggleItemVisibility(${item.id})" class="btn btn-sm btn-outline-olive">${item.hidden ? t.showBtn : t.hideBtn}</button>
+              <button type="button" onclick="toggleItemAvailability(${item.id})" class="btn btn-sm btn-outline-olive">${t.toggleStockBtn}</button>
+              <button type="button" onclick="toggleItemVisibility(${item.id})" class="btn btn-sm btn-muted">${item.hidden ? t.showBtn : t.hideBtn}</button>
+              <button type="button" onclick="duplicateProduct(${item.id})" class="btn btn-sm btn-muted">${t.duplicateBtn}</button>
+              <button type="button" onclick="moveProductOrder(${item.id}, -1)" ${itemIdx <= 0 ? 'disabled' : ''} class="btn btn-sm btn-muted" title="${t.moveUpBtn}">▲</button>
+              <button type="button" onclick="moveProductOrder(${item.id}, 1)" ${itemIdx === -1 || itemIdx >= menuItems.length - 1 ? 'disabled' : ''} class="btn btn-sm btn-muted" title="${t.moveDownBtn}">▼</button>
               <button type="button" onclick="deleteProduct(${item.id})" class="btn btn-sm btn-danger-soft">${t.deleteBtn}</button>
             </div>
           `;
@@ -3181,14 +3229,85 @@
       );
     }
 
+    function toggleItemAvailability(itemId) {
+      if (activeRole !== 'admin') return;
+      const item = menuItems.find(m => m.id === itemId);
+      if (!item) return;
+      item.available = !item.available;
+      renderMenuGrid();
+      updateCartUI();
+      persistMenuStateToCloud(true);
+      showToast(
+        currentLang === 'ar'
+          ? `${item.available ? 'تم تفعيل توفر' : 'تم تعيين نفاد'} ${item.nameAr}`
+          : `${item.available ? 'Marked available:' : 'Marked out of stock:'} ${item.nameEn}`
+      );
+    }
+
+    function duplicateProduct(itemId) {
+      if (activeRole !== 'admin') return;
+      const idx = menuItems.findIndex(m => m.id === itemId);
+      if (idx === -1) return;
+      const orig = menuItems[idx];
+      const copy = {
+        ...orig,
+        id: Date.now(),
+        nameAr: orig.nameAr + ' (نسخة)',
+        nameEn: orig.nameEn + ' (Copy)'
+      };
+      menuItems.splice(idx + 1, 0, copy);
+      renderMenuGrid();
+      renderProductsManageList();
+      persistMenuStateToCloud(true);
+      showToast(currentLang === 'ar' ? 'تم نسخ الصنف بنجاح' : 'Item duplicated');
+    }
+
+    function moveProductOrder(itemId, direction) {
+      if (activeRole !== 'admin') return;
+      const item = menuItems.find(m => m.id === itemId);
+      if (!item) return;
+
+      // تحديد نطاق الترتيب: داخل نفس القسم إذا كان هناك قسم محدد في لوحة الترتيب، وإلا في القائمة كاملة
+      const orderCatSelect = document.getElementById('admin-order-category-select');
+      const selectedCat = orderCatSelect && orderCatSelect.value ? orderCatSelect.value : 'all';
+
+      if (selectedCat !== 'all' && item.category === selectedCat) {
+        const scopedIndices = menuItems
+          .map((m, idx) => (m.category === selectedCat ? idx : -1))
+          .filter(idx => idx !== -1);
+        const posInScope = scopedIndices.findIndex(idx => menuItems[idx].id === itemId);
+        const targetPosInScope = posInScope + direction;
+        if (posInScope === -1 || targetPosInScope < 0 || targetPosInScope >= scopedIndices.length) return;
+
+        const idxA = scopedIndices[posInScope];
+        const idxB = scopedIndices[targetPosInScope];
+        const temp = menuItems[idxA];
+        menuItems[idxA] = menuItems[idxB];
+        menuItems[idxB] = temp;
+      } else {
+        const idx = menuItems.findIndex(m => m.id === itemId);
+        if (idx === -1) return;
+        const targetIdx = idx + direction;
+        if (targetIdx < 0 || targetIdx >= menuItems.length) return;
+        const temp = menuItems[idx];
+        menuItems[idx] = menuItems[targetIdx];
+        menuItems[targetIdx] = temp;
+      }
+
+      renderMenuGrid();
+      renderProductsManageList();
+      persistMenuStateToCloud(true);
+    }
+
     function deleteProduct(itemId) {
       if (activeRole !== 'admin') return;
       menuItems = menuItems.filter(m => m.id !== itemId);
       cart = cart.filter(c => c.id !== itemId);
       renderMenuGrid();
+      renderProductsManageList();
       updateCartUI();
       persistMenuStateToCloud(true);
-      showToast(currentLang === 'ar' ? 'تم حذف الصنف' : 'Item deleted');
+      showToast(currentLang === 'ar' ? 'تم حذف الصنف وترجمته سحابياً' : 'Item deleted & synced');
     }
 
     /* =========================================================================
@@ -3235,7 +3354,7 @@
       } else {
         document.getElementById('product-modal-title').textContent = t.addProdModalTitle;
         document.getElementById('edit-product-id').value = '';
-        populateProductCategorySelect('bakery-pastries');
+        populateProductCategorySelect('bakery-bread');
         document.getElementById('prod-available').checked = true;
         document.getElementById('prod-hidden').checked = false;
       }
@@ -3284,11 +3403,196 @@
       document.getElementById('prod-img-preview-wrap').classList.add('hidden');
     }
 
-    function saveProductForm(e) {
+    /* =========================================================================
+       الترجمة التلقائية للمنتجات والأقسام (Auto-Translation Helper)
+       ========================================================================= */
+    const bakeryGlossaryArToEn = [
+      ['خبز حمام طازج (ربطة)', 'Fresh Hammam Bread Pack'],
+      ['خبز عربي أبيض كبير', 'Large White Arabic Bread'],
+      ['خبز القمح الكامل (الأسمر)', 'Whole Wheat Brown Bread'],
+      ['منقوشة زعتر بزيت الزيتون', 'Zaatar & Olive Oil Manousheh'],
+      ['فطيرة جبنة عكاوي وحبة البركة', 'Akkawi Cheese & Nigella Pie'],
+      ['صفيحة لحمة بلدية بدبس الرمان', 'Minced Lamb Sfiha with Pomegranate Molasses'],
+      ['كنافة خشنة بالجبنة', 'Coarse Kunafa with Cheese'],
+      ['بقلاوة مشكلة للضيافة', 'Assorted Hospitality Baklava'],
+      ['هريسة باللوز والسمن', 'Almond & Ghee Harissa'],
+      ['جبنة بلدية بيضاء طازجة', 'Fresh White Baladi Cheese'],
+      ['جبنة نابلسية مغلية بالحبة السوداء', 'Boiled Nabulsi Cheese with Nigella'],
+      ['جبنة قشقوان صفراء مقطعة', 'Sliced Yellow Kashkaval Cheese'],
+      ['لبنة جرشية مكورة بزيت الزيتون', 'Jerashi Labneh Balls in Olive Oil'],
+      ['لبن رائب بلدي طازج', 'Fresh Baladi Yogurt'],
+      ['زيتون أخضر ومخللات مشكلة', 'Green Olives & Mixed Pickles'],
+      ['للكيلو', 'Per Kg'],
+      ['للقطعة', 'Per Piece'],
+      ['للعلبة', 'Per Jar'],
+      ['للصينية', 'Per Tray'],
+      ['ربطة', 'Pack'],
+      ['خبز', 'Bread'],
+      ['كنافة', 'Kunafa'],
+      ['بقلاوة', 'Baklava'],
+      ['مناقيش', 'Manakish'],
+      ['منقوشة', 'Manousheh'],
+      ['فطيرة', 'Pie'],
+      ['جبنة', 'Cheese'],
+      ['لبنة', 'Labneh'],
+      ['لبن', 'Yogurt'],
+      ['مخللات', 'Pickles'],
+      ['زيتون', 'Olives'],
+      ['طازج', 'Fresh'],
+      ['بلدي', 'Baladi']
+    ];
+
+    function translateTextLocalGlossary(text, direction) {
+      const clean = (text || '').trim();
+      if (!clean) return '';
+      if (direction === 'ar-to-en') {
+        for (const [ar, en] of bakeryGlossaryArToEn) {
+          if (clean === ar) return en;
+        }
+        let out = clean;
+        for (const [ar, en] of bakeryGlossaryArToEn) {
+          if (out.includes(ar)) {
+            out = out.replaceAll(ar, en);
+          }
+        }
+        return out;
+      } else {
+        for (const [ar, en] of bakeryGlossaryArToEn) {
+          if (clean.toLowerCase() === en.toLowerCase()) return ar;
+        }
+        return clean;
+      }
+    }
+
+    async function translatePhrase(text, direction) {
+      const clean = (text || '').trim();
+      if (!clean) return { translated: '', usedGlossary: false };
+
+      const sl = direction === 'ar-to-en' ? 'ar' : 'en';
+      const tl = direction === 'ar-to-en' ? 'en' : 'ar';
+
+      try {
+        const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${sl}&tl=${tl}&dt=t&q=${encodeURIComponent(clean)}`;
+        const res = await fetch(url);
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data) && Array.isArray(data[0])) {
+            const joined = data[0].map(seg => (Array.isArray(seg) ? seg[0] : '')).join('').trim();
+            if (joined) {
+              return { translated: joined, usedGlossary: false };
+            }
+          }
+        }
+      } catch (err) {
+        // fallback to local glossary
+      }
+
+      const fallback = translateTextLocalGlossary(clean, direction);
+      return {
+        translated: fallback !== clean ? fallback : clean,
+        usedGlossary: true
+      };
+    }
+
+    async function autoTranslateProductFields(direction) {
+      const t = i18n[currentLang];
+      const nameArEl = document.getElementById('prod-name-ar');
+      const nameEnEl = document.getElementById('prod-name-en');
+      const descArEl = document.getElementById('prod-desc-ar');
+      const descEnEl = document.getElementById('prod-desc-en');
+      const unitArEl = document.getElementById('prod-unit-ar');
+      const unitEnEl = document.getElementById('prod-unit-en');
+
+      const srcName = direction === 'ar-to-en' ? nameArEl.value.trim() : nameEnEl.value.trim();
+      const srcDesc = direction === 'ar-to-en' ? descArEl.value.trim() : descEnEl.value.trim();
+      const srcUnit = direction === 'ar-to-en' ? unitArEl.value.trim() : unitEnEl.value.trim();
+
+      if (!srcName && !srcDesc && !srcUnit) return false;
+
+      showToast(t.translatingToast);
+      let usedGlossary = false;
+
+      if (srcName) {
+        const resName = await translatePhrase(srcName, direction);
+        if (resName.usedGlossary) usedGlossary = true;
+        if (direction === 'ar-to-en') nameEnEl.value = resName.translated;
+        else nameArEl.value = resName.translated;
+      }
+
+      if (srcDesc) {
+        const resDesc = await translatePhrase(srcDesc, direction);
+        if (resDesc.usedGlossary) usedGlossary = true;
+        if (direction === 'ar-to-en') descEnEl.value = resDesc.translated;
+        else descArEl.value = resDesc.translated;
+      }
+
+      if (srcUnit) {
+        const resUnit = await translatePhrase(srcUnit, direction);
+        if (resUnit.usedGlossary) usedGlossary = true;
+        if (direction === 'ar-to-en') unitEnEl.value = resUnit.translated;
+        else unitArEl.value = resUnit.translated;
+      }
+
+      showToast(usedGlossary ? t.translateFallbackToast : t.translatedToast);
+      return true;
+    }
+
+    async function autoTranslateCategoryFields(direction) {
+      const t = i18n[currentLang];
+      const arEl = document.getElementById('cat-name-ar');
+      const enEl = document.getElementById('cat-name-en');
+      const src = direction === 'ar-to-en' ? arEl.value.trim() : enEl.value.trim();
+      if (!src) return false;
+
+      showToast(t.translatingToast);
+      const res = await translatePhrase(src, direction);
+      if (direction === 'ar-to-en') enEl.value = res.translated;
+      else arEl.value = res.translated;
+      showToast(res.usedGlossary ? t.translateFallbackToast : t.translatedToast);
+      return true;
+    }
+
+    async function saveProductForm(e) {
       e.preventDefault();
       if (activeRole !== 'admin') return;
 
+      const autoTrBox = document.getElementById('prod-auto-translate');
+      const nameArInput = document.getElementById('prod-name-ar');
+      const nameEnInput = document.getElementById('prod-name-en');
+      const descArInput = document.getElementById('prod-desc-ar');
+      const descEnInput = document.getElementById('prod-desc-en');
+      const unitArInput = document.getElementById('prod-unit-ar');
+      const unitEnInput = document.getElementById('prod-unit-en');
+
       const editId = document.getElementById('edit-product-id').value;
+      const existingItem = editId ? menuItems.find(m => m.id === parseInt(editId, 10)) : null;
+
+      if (autoTrBox && autoTrBox.checked) {
+        if (nameArInput.value.trim() && (!nameEnInput.value.trim() || (existingItem && existingItem.nameAr !== nameArInput.value.trim() && existingItem.nameEn === nameEnInput.value.trim()))) {
+          const r = await translatePhrase(nameArInput.value.trim(), 'ar-to-en');
+          nameEnInput.value = r.translated;
+        } else if (nameEnInput.value.trim() && (!nameArInput.value.trim() || (existingItem && existingItem.nameEn !== nameEnInput.value.trim() && existingItem.nameAr === nameArInput.value.trim()))) {
+          const r = await translatePhrase(nameEnInput.value.trim(), 'en-to-ar');
+          nameArInput.value = r.translated;
+        }
+
+        if (descArInput.value.trim() && (!descEnInput.value.trim() || (existingItem && existingItem.descAr !== descArInput.value.trim() && existingItem.descEn === descEnInput.value.trim()))) {
+          const r = await translatePhrase(descArInput.value.trim(), 'ar-to-en');
+          descEnInput.value = r.translated;
+        } else if (descEnInput.value.trim() && (!descArInput.value.trim() || (existingItem && existingItem.descEn !== descEnInput.value.trim() && existingItem.descAr === descArInput.value.trim()))) {
+          const r = await translatePhrase(descEnInput.value.trim(), 'en-to-ar');
+          descArInput.value = r.translated;
+        }
+
+        if (unitArInput.value.trim() && (!unitEnInput.value.trim() || (existingItem && existingItem.unitAr !== unitArInput.value.trim() && existingItem.unitEn === unitEnInput.value.trim()))) {
+          const r = await translatePhrase(unitArInput.value.trim(), 'ar-to-en');
+          unitEnInput.value = r.translated;
+        } else if (unitEnInput.value.trim() && (!unitArInput.value.trim() || (existingItem && existingItem.unitEn !== unitEnInput.value.trim() && existingItem.unitAr === unitArInput.value.trim()))) {
+          const r = await translatePhrase(unitEnInput.value.trim(), 'en-to-ar');
+          unitArInput.value = r.translated;
+        }
+      }
+
       const payload = {
         nameAr: document.getElementById('prod-name-ar').value.trim(),
         nameEn: document.getElementById('prod-name-en').value.trim(),
@@ -3316,6 +3620,7 @@
 
       closeProductModal();
       renderMenuGrid();
+      renderProductsManageList();
       updateCartUI();
       persistMenuStateToCloud(true);
     }
@@ -3336,7 +3641,7 @@
     }
 
     function switchAdminTab(tabName) {
-      const tabs = ['categories', 'branding', 'tax', 'security', 'tools'];
+      const tabs = ['categories', 'products', 'branding', 'tax', 'security', 'tools'];
       tabs.forEach(t => {
         const btn = document.querySelector(`.admin-tab-btn[data-tab="${t}"]`);
         const pane = document.getElementById(`admin-tab-${t}`);
@@ -3344,7 +3649,46 @@
         if (pane) pane.classList.toggle('hidden', t !== tabName);
       });
       if (tabName === 'categories') renderCategoriesManageList();
+      if (tabName === 'products') renderProductsManageList();
       if (tabName === 'security') syncSecurityInputs();
+    }
+
+    function syncAdminPanelInputs() {
+      const setVal = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.value = val ?? '';
+      };
+      const setChecked = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.checked = Boolean(val);
+      };
+
+      setVal('cfg-brand-ar', storeConfig.brandAr);
+      setVal('cfg-brand-en', storeConfig.brandEn);
+      setVal('cfg-sub-ar', storeConfig.subtitleAr);
+      setVal('cfg-sub-en', storeConfig.subtitleEn);
+      setVal('cfg-addr-ar', storeConfig.addressAr);
+      setVal('cfg-addr-en', storeConfig.addressEn);
+      setVal('cfg-whatsapp', storeConfig.whatsapp);
+      setVal('cfg-facebook', storeConfig.facebook);
+      tempLogoImage = storeConfig.customLogo || '';
+      if (tempLogoImage && !tempLogoImage.startsWith('data:')) {
+        setVal('brand-logo-url', tempLogoImage);
+      } else {
+        setVal('brand-logo-url', '');
+      }
+      renderLogoInto(document.getElementById('panel-logo-preview'));
+
+      setChecked('cfg-tax-enabled', storeConfig.taxEnabled);
+      setVal('cfg-tax-rate', storeConfig.taxRate);
+      setVal('cfg-tax-inclusive', String(Boolean(storeConfig.taxInclusive)));
+      setChecked('cfg-hide-tax-mention', storeConfig.hideTaxMention);
+
+      setChecked('cfg-ann-enabled', storeConfig.announcementEnabled);
+      setVal('cfg-ann-ar', storeConfig.announcementAr);
+      setVal('cfg-ann-en', storeConfig.announcementEn);
+
+      syncSecurityInputs();
     }
 
     function syncSecurityInputs() {
@@ -3377,75 +3721,117 @@
       storeConfig.staffPasscode = '0000';
       syncSecurityInputs();
       persistMenuStateToCloud(true);
-      showToast(t.passSavedToast);
+      showToast(i18n[currentLang].passSavedToast);
     }
 
-    function syncAdminPanelInputs() {
-      tempLogoImage = storeConfig.customLogo || '';
-      renderLogoInto(document.getElementById('panel-logo-preview'));
-      document.getElementById('brand-logo-file').value = '';
-      document.getElementById('brand-logo-url').value =
-        (storeConfig.customLogo && !storeConfig.customLogo.startsWith('data:')) ? storeConfig.customLogo : '';
-
-      document.getElementById('cfg-brand-ar').value = storeConfig.brandAr;
-      document.getElementById('cfg-brand-en').value = storeConfig.brandEn;
-      document.getElementById('cfg-sub-ar').value = storeConfig.subtitleAr;
-      document.getElementById('cfg-sub-en').value = storeConfig.subtitleEn;
-      document.getElementById('cfg-addr-ar').value = storeConfig.addressAr;
-      document.getElementById('cfg-addr-en').value = storeConfig.addressEn;
-      document.getElementById('cfg-whatsapp').value = storeConfig.whatsapp;
-      document.getElementById('cfg-facebook').value = storeConfig.facebook;
-
-      document.getElementById('cfg-tax-enabled').checked = storeConfig.taxEnabled;
-      document.getElementById('cfg-tax-rate').value = storeConfig.taxRate;
-      document.getElementById('cfg-tax-inclusive').value = String(storeConfig.taxInclusive);
-      document.getElementById('cfg-hide-tax-mention').checked = storeConfig.hideTaxMention;
-
-      syncSecurityInputs();
-
-      document.getElementById('cfg-ann-enabled').checked = storeConfig.announcementEnabled;
-      document.getElementById('cfg-ann-ar').value = storeConfig.announcementAr;
-      document.getElementById('cfg-ann-en').value = storeConfig.announcementEn;
-    }
-
-    // إدارة الأقسام
     function renderCategoriesManageList() {
       const list = document.getElementById('categories-manage-list');
-      const customCats = categories.filter(c => c.id !== 'all');
+      if (!list) return;
+      const t = i18n[currentLang];
 
-      list.innerHTML = customCats.map((cat, idx) => {
-        const isFirst = idx === 0;
-        const isLast = idx === customCats.length - 1;
-        const isDefaultCat = ['bakery-pastries', 'sweets-hospitality', 'deli', 'custom-orders'].includes(cat.id);
+      list.innerHTML = categories.map((cat, idx) => {
+        if (cat.id === 'all') return '';
+        const isFirst = idx <= 1;
+        const isLast = idx === categories.length - 1;
+        const statusText = cat.active === false
+          ? (currentLang === 'ar' ? 'معطّل' : 'Disabled')
+          : (currentLang === 'ar' ? 'مفعّل' : 'Active');
 
         return `
           <div class="cat-manage-row">
             <div class="cat-manage-meta">
-              <strong>${cat.ar} — ${cat.en}</strong>
-              <small>${cat.active !== false ? 'مفعل للعملاء' : 'معطل عن العملاء'}</small>
+              <strong style="display: flex; align-items: center; gap: 6px;">
+                ${getCategoryIconSvg(cat.icon)}
+                <span>${cat.ar} — ${cat.en}</span>
+              </strong>
+              <small>${statusText}</small>
             </div>
             <div class="cat-manage-actions">
               <button type="button" onclick="moveCategory('${cat.id}', -1)" ${isFirst ? 'disabled' : ''} class="btn btn-sm btn-muted">▲</button>
               <button type="button" onclick="moveCategory('${cat.id}', 1)" ${isLast ? 'disabled' : ''} class="btn btn-sm btn-muted">▼</button>
-              <button type="button" onclick="startEditCategory('${cat.id}')" class="btn btn-sm btn-outline-gold">تعديل</button>
-              <button type="button" onclick="toggleCategoryActive('${cat.id}')" class="btn btn-sm btn-outline-olive">${cat.active !== false ? 'تعطيل' : 'تفعيل'}</button>
-              ${!isDefaultCat ? `<button type="button" onclick="deleteCustomCategory('${cat.id}')" class="btn btn-sm btn-danger-soft">حذف</button>` : ''}
+              <button type="button" onclick="startEditCategory('${cat.id}')" class="btn btn-sm btn-outline-gold">${t.editBtn}</button>
+              <button type="button" onclick="toggleCategoryActive('${cat.id}')" class="btn btn-sm btn-outline-olive">${cat.active === false ? t.showBtn : t.hideBtn}</button>
+              <button type="button" onclick="deleteCustomCategory('${cat.id}')" class="btn btn-sm btn-danger-soft">${t.deleteBtn}</button>
             </div>
           </div>
         `;
       }).join('');
     }
 
-    function addOrUpdateCategory(e) {
+    function renderProductsManageList() {
+      const list = document.getElementById('products-manage-list');
+      const catSelect = document.getElementById('admin-order-category-select');
+      if (!list) return;
+      const t = i18n[currentLang];
+
+      // تعبئة قائمة الأقسام مع الحفاظ على القسم المختار حالياً
+      const prevSelected = catSelect ? catSelect.value : 'all';
+      if (catSelect) {
+        const allLabel = currentLang === 'ar' ? 'جميع الأقسام' : 'All Categories';
+        catSelect.innerHTML = `<option value="all">${allLabel}</option>` + categories
+          .filter(c => c.id !== 'all')
+          .map(c => `<option value="${c.id}">${c.ar} — ${c.en}</option>`)
+          .join('');
+        const validIds = ['all', ...categories.filter(c => c.id !== 'all').map(c => c.id)];
+        catSelect.value = validIds.includes(prevSelected) ? prevSelected : 'all';
+      }
+
+      const activeFilterCat = catSelect ? catSelect.value : 'all';
+      const scopedItems = activeFilterCat === 'all'
+        ? menuItems
+        : menuItems.filter(m => m.category === activeFilterCat);
+
+      if (scopedItems.length === 0) {
+        list.innerHTML = `<p style="text-align: center; color: var(--text-muted); font-size: 0.85rem; padding: 14px;">${
+          currentLang === 'ar' ? 'لا توجد منتجات في هذا القسم حالياً.' : 'No items found in this category.'
+        }</p>`;
+        return;
+      }
+
+      list.innerHTML = scopedItems.map((item, idx) => {
+        const isFirst = idx === 0;
+        const isLast = idx === scopedItems.length - 1;
+        const catObj = categories.find(c => c.id === item.category);
+        const catTitle = catObj ? `${catObj.ar} / ${catObj.en}` : item.category;
+
+        return `
+          <div class="cat-manage-row">
+            <div class="cat-manage-meta">
+              <strong>${idx + 1}. ${item.nameAr} — ${item.nameEn}</strong>
+              <small>${catTitle} | ${Number(item.price).toFixed(2)} ${t.currency} (${item.available ? t.available : t.outOfStock})</small>
+            </div>
+            <div class="cat-manage-actions">
+              <button type="button" onclick="moveProductOrder(${item.id}, -1)" ${isFirst ? 'disabled' : ''} class="btn btn-sm btn-muted">▲</button>
+              <button type="button" onclick="moveProductOrder(${item.id}, 1)" ${isLast ? 'disabled' : ''} class="btn btn-sm btn-muted">▼</button>
+              <button type="button" onclick="closeAdminPanelModal(); openProductModal(${item.id});" class="btn btn-sm btn-outline-gold">${t.editBtn}</button>
+              <button type="button" onclick="deleteProduct(${item.id})" class="btn btn-sm btn-danger-soft">${t.deleteBtn}</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+    async function addOrUpdateCategory(e) {
       e.preventDefault();
       if (activeRole !== 'admin') return;
 
       const editId = document.getElementById('edit-cat-id').value;
-      const ar = document.getElementById('cat-name-ar').value.trim();
-      const en = document.getElementById('cat-name-en').value.trim();
+      const arInput = document.getElementById('cat-name-ar');
+      const enInput = document.getElementById('cat-name-en');
       const icon = document.getElementById('cat-icon').value;
 
-      if (!ar || !en) return;
+      const existingCat = editId ? categories.find(c => c.id === editId) : null;
+      if (arInput.value.trim() && (!enInput.value.trim() || (existingCat && existingCat.ar !== arInput.value.trim() && existingCat.en === enInput.value.trim()))) {
+        const res = await translatePhrase(arInput.value.trim(), 'ar-to-en');
+        enInput.value = res.translated;
+      } else if (enInput.value.trim() && (!arInput.value.trim() || (existingCat && existingCat.en !== enInput.value.trim() && existingCat.ar === arInput.value.trim()))) {
+        const res = await translatePhrase(enInput.value.trim(), 'en-to-ar');
+        arInput.value = res.translated;
+      }
+
+      const ar = arInput.value.trim();
+      const en = enInput.value.trim() || ar;
+
+      if (!ar) return;
 
       if (editId) {
         const cat = categories.find(c => c.id === editId);
@@ -3453,12 +3839,12 @@
           cat.ar = ar;
           cat.en = en;
           cat.icon = icon;
-          showToast(currentLang === 'ar' ? 'تم تحديث القسم' : 'Category updated');
+          showToast(currentLang === 'ar' ? 'تم تحديث القسم وترجمته تلقائياً' : 'Category updated & auto-translated');
         }
       } else {
         const newId = 'cat-' + Date.now();
         categories.push({ id: newId, ar, en, icon, active: true });
-        showToast(currentLang === 'ar' ? 'تمت إضافة القسم الجديد' : 'Category added');
+        showToast(currentLang === 'ar' ? 'تمت إضافة القسم الجديد وترجمته' : 'Category added & translated');
       }
 
       resetCategoryForm();
@@ -3512,16 +3898,20 @@
     }
 
     function deleteCustomCategory(catId) {
+      if (catId === 'all') return;
       categories = categories.filter(c => c.id !== catId);
+      const fallbackCat = categories.find(c => c.id !== 'all');
+      const fallbackId = fallbackCat ? fallbackCat.id : 'all';
       menuItems.forEach(item => {
-        if (item.category === catId) item.category = 'bakery-pastries';
+        if (item.category === catId) item.category = fallbackId;
       });
       if (currentCategory === catId) currentCategory = 'all';
       renderCategoriesManageList();
       renderCategoriesStrip();
       renderMenuGrid();
+      renderProductsManageList();
       persistMenuStateToCloud(true);
-      showToast(currentLang === 'ar' ? 'تم حذف القسم' : 'Category deleted');
+      showToast(currentLang === 'ar' ? 'تم حذف القسم بنجاح' : 'Category deleted');
     }
 
     // الشعار والبيانات الرسمية
@@ -3590,14 +3980,27 @@
     }
 
     // التنويه العلوي والنسخ الاحتياطي JSON
-    function saveAnnouncementSettings() {
+    async function saveAnnouncementSettings() {
       if (activeRole !== 'admin') return;
       storeConfig.announcementEnabled = document.getElementById('cfg-ann-enabled').checked;
-      storeConfig.announcementAr = document.getElementById('cfg-ann-ar').value.trim();
-      storeConfig.announcementEn = document.getElementById('cfg-ann-en').value.trim();
+      let annAr = document.getElementById('cfg-ann-ar').value.trim();
+      let annEn = document.getElementById('cfg-ann-en').value.trim();
+
+      if (annAr && !annEn) {
+        const r = await translatePhrase(annAr, 'ar-to-en');
+        annEn = r.translated;
+        document.getElementById('cfg-ann-en').value = annEn;
+      } else if (annEn && !annAr) {
+        const r = await translatePhrase(annEn, 'en-to-ar');
+        annAr = r.translated;
+        document.getElementById('cfg-ann-ar').value = annAr;
+      }
+
+      storeConfig.announcementAr = annAr;
+      storeConfig.announcementEn = annEn;
       applyStaticBrandingAndFooter();
       persistMenuStateToCloud(true);
-      showToast(currentLang === 'ar' ? 'تم حفظ إعدادات التنويه' : 'Announcement saved');
+      showToast(currentLang === 'ar' ? 'تم حفظ إعدادات التنويه وترجمتها' : 'Announcement saved & translated');
     }
 
     function exportMenuBackup() {
@@ -3775,10 +4178,8 @@
     function orderSingleItemWhatsApp(itemId) {
       const item = menuItems.find(m => m.id === itemId);
       if (!item || !item.available) return;
-      const msg = currentLang === 'ar'
-        ? `مرحباً ${storeConfig.brandAr}، أرغب بطلب:\n• ${item.nameAr} (${item.unitAr}) - ${Number(item.price).toFixed(2)} د.أ\nالكمية: 1`
-        : `Hello ${storeConfig.brandEn}, I would like to order:\n• ${item.nameEn} (${item.unitEn}) - ${Number(item.price).toFixed(2)} JOD\nQty: 1`;
-      window.open(`https://wa.me/${encodeURIComponent(storeConfig.whatsapp)}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+      pendingSingleCheckoutItem = item;
+      openCheckoutModal();
     }
 
     function sendCartToWhatsApp() {
@@ -3787,34 +4188,122 @@
         showToast(t.emptyCartToast, 'error');
         return;
       }
+      pendingSingleCheckoutItem = null;
+      toggleCartDrawer(false);
+      openCheckoutModal();
+    }
 
-      const totals = computeCartTotals();
-      const notes = document.getElementById('order-notes').value.trim();
-      const lines = cart.map((c, idx) => {
-        const item = menuItems.find(m => m.id === c.id);
-        if (!item) return '';
+    function openCheckoutModal() {
+      const t = i18n[currentLang];
+      const previewEl = document.getElementById('checkout-order-preview');
+      document.getElementById('chk-gps-status').textContent = '';
+
+      if (pendingSingleCheckoutItem) {
+        const item = pendingSingleCheckoutItem;
         const name = currentLang === 'ar' ? item.nameAr : item.nameEn;
         const unit = currentLang === 'ar' ? item.unitAr : item.unitEn;
-        const sub = (Number(item.price) * c.qty).toFixed(2);
-        return `${idx + 1}. ${name} (${unit}) × ${c.qty} = ${sub} ${t.currency}`;
-      }).filter(Boolean);
-
-      let msg = currentLang === 'ar'
-        ? `*طلب جديد - ${storeConfig.brandAr}*\n\n${lines.join('\n')}`
-        : `*New Order - ${storeConfig.brandEn}*\n\n${lines.join('\n')}`;
-
-      if (storeConfig.taxEnabled && !storeConfig.hideTaxMention) {
-        msg += currentLang === 'ar'
-          ? `\n\n${t.subtotalLabel} ${totals.subtotal.toFixed(2)} ${t.currency}\n${t.taxLabel(storeConfig.taxRate, storeConfig.taxInclusive)} ${totals.taxAmount.toFixed(2)} ${t.currency}\n*${t.totalLabel} ${totals.grandTotal.toFixed(2)} ${t.currency}*`
-          : `\n\n${t.subtotalLabel} ${totals.subtotal.toFixed(2)} ${t.currency}\n${t.taxLabel(storeConfig.taxRate, storeConfig.taxInclusive)} ${totals.taxAmount.toFixed(2)} ${t.currency}\n*${t.totalLabel} ${totals.grandTotal.toFixed(2)} ${t.currency}*`;
+        previewEl.innerHTML = `<strong>${name}</strong> (${unit}) × 1 — <strong style="color: var(--crimson);">${Number(item.price).toFixed(2)} ${t.currency}</strong>`;
       } else {
-        msg += `\n\n*${t.totalLabel} ${totals.grandTotal.toFixed(2)} ${t.currency}*`;
+        const totals = computeCartTotals();
+        previewEl.innerHTML = `
+          <div><strong>${t.itemsCount(totals.totalQty)}</strong> — ${t.totalLabel} <strong style="color: var(--crimson);">${totals.grandTotal.toFixed(2)} ${t.currency}</strong></div>
+        `;
       }
 
-      if (notes) {
-        msg += currentLang === 'ar' ? `\nملاحظات: ${notes}` : `\nNotes: ${notes}`;
+      document.getElementById('checkout-modal').classList.remove('hidden');
+    }
+
+    function closeCheckoutModal() {
+      document.getElementById('checkout-modal').classList.add('hidden');
+      pendingSingleCheckoutItem = null;
+    }
+
+    function detectCustomerGps(target) {
+      const t = i18n[currentLang];
+      const statusEl = document.getElementById('chk-gps-status');
+      const locInput = document.getElementById('chk-location');
+      const linkInput = document.getElementById('chk-gps-link');
+
+      if (!navigator.geolocation) {
+        statusEl.style.color = 'var(--danger)';
+        statusEl.textContent = t.gpsDenied;
+        return;
       }
 
+      statusEl.style.color = 'var(--gold-dark)';
+      statusEl.textContent = t.gpsDetecting;
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude.toFixed(6);
+          const lng = pos.coords.longitude.toFixed(6);
+          const mapsUrl = `https://maps.google.com/?q=${lat},${lng}`;
+          linkInput.value = mapsUrl;
+          if (!locInput.value.trim() || locInput.value.includes('maps.google.com') || locInput.value.startsWith('GPS:')) {
+            locInput.value = `GPS: ${lat}, ${lng}`;
+          }
+          statusEl.style.color = 'var(--success)';
+          statusEl.textContent = t.gpsSuccess;
+        },
+        () => {
+          statusEl.style.color = 'var(--danger)';
+          statusEl.textContent = t.gpsDenied;
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+      );
+    }
+
+    function confirmCheckoutAndSendWhatsApp(e) {
+      e.preventDefault();
+      const t = i18n[currentLang];
+
+      const custName = document.getElementById('chk-name').value.trim();
+      const custPhone = document.getElementById('chk-phone').value.trim();
+      const custLoc = document.getElementById('chk-location').value.trim();
+      const gpsLink = document.getElementById('chk-gps-link').value.trim();
+
+      if (!custName || !custPhone || !custLoc) {
+        showToast(t.fillCheckoutToast, 'error');
+        return;
+      }
+
+      const locationDisplay = gpsLink ? `${custLoc}\n• رابط الخريطة (GPS): ${gpsLink}` : custLoc;
+      const locationDisplayEn = gpsLink ? `${custLoc}\n• Maps Link (GPS): ${gpsLink}` : custLoc;
+
+      let msg = '';
+      if (pendingSingleCheckoutItem) {
+        const item = pendingSingleCheckoutItem;
+        msg = currentLang === 'ar'
+          ? `*طلب مباشر جديد - ${storeConfig.brandAr}*\n\n*بيانات الزبون:*\n• الاسم: ${custName}\n• الهاتف: ${custPhone}\n• الموقع: ${locationDisplay}\n\n*تفاصيل الطلب:*\n• ${item.nameAr} (${item.unitAr}) × 1 = ${Number(item.price).toFixed(2)} ${t.currency}`
+          : `*New Direct Order - ${storeConfig.brandEn}*\n\n*Customer Info:*\n• Name: ${custName}\n• Phone: ${custPhone}\n• Location: ${locationDisplayEn}\n\n*Order Details:*\n• ${item.nameEn} (${item.unitEn}) × 1 = ${Number(item.price).toFixed(2)} ${t.currency}`;
+      } else {
+        const totals = computeCartTotals();
+        const notes = document.getElementById('order-notes').value.trim();
+        const lines = cart.map((c, idx) => {
+          const item = menuItems.find(m => m.id === c.id);
+          if (!item) return '';
+          const name = currentLang === 'ar' ? item.nameAr : item.nameEn;
+          const unit = currentLang === 'ar' ? item.unitAr : item.unitEn;
+          const sub = (Number(item.price) * c.qty).toFixed(2);
+          return `${idx + 1}. ${name} (${unit}) × ${c.qty} = ${sub} ${t.currency}`;
+        }).filter(Boolean);
+
+        msg = currentLang === 'ar'
+          ? `*طلب جديد - ${storeConfig.brandAr}*\n\n*بيانات الزبون:*\n• الاسم: ${custName}\n• الهاتف: ${custPhone}\n• الموقع: ${locationDisplay}\n\n*الأصناف المطلوبة:*\n${lines.join('\n')}`
+          : `*New Order - ${storeConfig.brandEn}*\n\n*Customer Info:*\n• Name: ${custName}\n• Phone: ${custPhone}\n• Location: ${locationDisplayEn}\n\n*Ordered Items:*\n${lines.join('\n')}`;
+
+        if (storeConfig.taxEnabled && !storeConfig.hideTaxMention) {
+          msg += `\n\n${t.subtotalLabel} ${totals.subtotal.toFixed(2)} ${t.currency}\n${t.taxLabel(storeConfig.taxRate, storeConfig.taxInclusive)} ${totals.taxAmount.toFixed(2)} ${t.currency}\n*${t.totalLabel} ${totals.grandTotal.toFixed(2)} ${t.currency}*`;
+        } else {
+          msg += `\n\n*${t.totalLabel} ${totals.grandTotal.toFixed(2)} ${t.currency}*`;
+        }
+
+        if (notes) {
+          msg += currentLang === 'ar' ? `\nملاحظات: ${notes}` : `\nNotes: ${notes}`;
+        }
+      }
+
+      closeCheckoutModal();
       window.open(`https://wa.me/${encodeURIComponent(storeConfig.whatsapp)}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
     }
 
@@ -3941,6 +4430,7 @@
 
     // ربط الدوال المستدعاة عبر سمات HTML مع النطاق العام (Window Scope)
     Object.assign(window, {
+      showToast,
       toggleLanguage,
       openRoleModal,
       closeRoleModal,
@@ -3949,6 +4439,8 @@
       openProductModal,
       closeProductModal,
       saveProductForm,
+      autoTranslateProductFields,
+      autoTranslateCategoryFields,
       handleProductImageFile,
       handleProductImageUrl,
       clearProductImageInput,
@@ -3976,6 +4468,9 @@
       selectCategory,
       resetFilters,
       toggleItemVisibility,
+      toggleItemAvailability,
+      duplicateProduct,
+      moveProductOrder,
       deleteProduct,
       addToCart,
       updateCartQty,
@@ -3983,6 +4478,10 @@
       toggleCartDrawer,
       orderSingleItemWhatsApp,
       sendCartToWhatsApp,
+      openCheckoutModal,
+      closeCheckoutModal,
+      detectCustomerGps,
+      confirmCheckoutAndSendWhatsApp,
       handleCustomImagesUpload,
       removeCustomImage,
       submitCustomOrder,
