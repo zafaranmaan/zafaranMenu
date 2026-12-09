@@ -92,7 +92,12 @@ const BK={mode:'fb',
   onSnapshot(doc(db,'menu','config'),s=>{if(s.exists()&&!dirty){const x=s.data();D.cfg={...D.cfg,...x.cfg};if(x.logo)D.logo=x.logo;cb()}});
   onSnapshot(doc(db,'menu','main'),s=>{if(s.exists()&&!dirty){const x=s.data();D.cats=x.cats||[];D.items=x.items||[];cb()}});
   onSnapshot(doc(db,'stock','main'),s=>{if(s.exists()){D.out=s.data().out||{};cb()}})},
- async login(em,pw){if(!ok)throw Error('لم يتم ضبط إعدادات Firebase داخل الملف بعد.');let r;try{await setPersistence(auth,browserSessionPersistence);const c=await signInWithEmailAndPassword(auth,em,pw);const d=await getDoc(doc(db,'roles',c.user.uid));r=d.exists()?d.data().role:null;if(r!='admin'&&r!='staff'){await signOut(auth);r=null}}catch(x){throw Error('البريد أو كلمة المرور غير صحيحة.')}if(!r)throw Error('هذا الحساب لا يملك صلاحية.');return r},
+ async login(em,pw){if(!ok)throw Error('لم يتم ضبط إعدادات Firebase داخل الملف بعد.');
+  try{await setPersistence(auth,browserSessionPersistence)}catch(e){}
+  let c;try{c=await signInWithEmailAndPassword(auth,em,pw)}catch(x){const k=x.code||'';throw Error(k=='auth/operation-not-allowed'?'تسجيل الدخول بالبريد غير مفعّل: فعّل Email/Password من Authentication ← Sign-in method.':k=='auth/network-request-failed'?'تعذّر الاتصال بالإنترنت.':k=='auth/too-many-requests'?'محاولات كثيرة، حاول لاحقاً.':k=='auth/invalid-email'?'صيغة البريد غير صحيحة.':'البريد أو كلمة المرور غير صحيحة. ('+k+')')}
+  let d;try{d=await getDoc(doc(db,'roles',c.user.uid))}catch(x){try{await signOut(auth)}catch(e){}throw Error('البريد وكلمة المرور صحيحان، لكن قواعد Firestore ترفض قراءة الدور. انشر القواعد الجديدة من تبويب Rules. ('+(x.code||'')+')')}
+  const r=d.exists()?d.data().role:null;if(r!='admin'&&r!='staff'){const u=c.user.uid;try{await signOut(auth)}catch(e){}throw Error('الحساب صحيح لكن لا يوجد له دور. أنشئ في roles مستنداً معرّفه بالضبط: '+u+' وفيه role = admin أو staff.')}
+  return r},
  afterLogin(){this.orders=cb=>{unsubO&&unsubO();unsubO=onSnapshot(query(collection(db,'orders'),orderBy('createdAt','desc'),limit(50)),s=>cb(s.docs.map(d=>({id:d.id,...d.data()}))))};this.orders(o=>{orders=o;if(view=='panel'&&tab=='orders')panel()})},
  async logout(){unsubO&&unsubO();delete this.orders;try{await signOut(auth)}catch(e){}},
  async saveStock(){await setDoc(doc(db,'stock','main'),{out:cl(D.out)})},
